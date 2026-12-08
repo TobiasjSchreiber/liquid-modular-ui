@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Liquid Modular UI — Open-Source Design System &amp; Interactive Guide</title>
+  <meta name="description" content="Zero-dependency Liquid Glass &amp; Concentric Modular Design System — Interaktiver Guide &amp; Live-Demo.">
+  <meta name="theme-color" content="#000000" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Liquid UI">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <!--
     ============================================================================
     LIQUID MODULAR UI — OPEN-SOURCE DESIGN SYSTEM & INTERACTIVE DEMO APP
@@ -559,6 +569,8 @@
       setTheme(mode) {
         this.theme = mode;
         document.body.classList.toggle('theme-light', mode === 'light');
+        const themeMeta = document.getElementById('meta-theme-color');
+        if (themeMeta) themeMeta.setAttribute('content', mode === 'light' ? '#EFEFF4' : '#000000');
         const iconSvg = Icons.svg(mode === 'light' ? 'moon' : 'sun', 19);
         const btn = document.getElementById('desktop-theme-btn');
         if (btn) btn.innerHTML = iconSvg;
@@ -2867,6 +2879,21 @@
     /* ==========================================================================
        [JS 08.5] SETTINGS MODAL (Authentic 3-Tile Visual Illustrations & Zoom)
        ========================================================================== */
+    /* ==========================================================================
+       [JS 08.4] PWA SERVICE WORKER REGISTRATION
+       ========================================================================== */
+    const PWAManager = (() => {
+      function init() {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+          });
+        }
+      }
+
+      return { init };
+    })();
+
     const SettingsModal = (() => {
       function buildBody() {
         const fs = AppState.isFullScreen;
@@ -4044,6 +4071,7 @@
       MobileNav.render();
       SearchOverlay.init();
       FabMenu.init();
+      PWAManager.init();
 
       Router.navigate('overview', true);
       requestAnimationFrame(() => {

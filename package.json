@@ -7,6 +7,9 @@
     "tokens.css",
     "components.css",
     "index.html",
+    "manifest.webmanifest",
+    "sw.js",
+    "icons/",
     "AGENT_GUIDE.md",
     "CHANGELOG.md",
     "README.md"
