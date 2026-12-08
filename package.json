@@ -1,0 +1,31 @@
+{
+  "name": "liquid-modular-ui",
+  "version": "1.0.0",
+  "description": "Zero-dependency Liquid Glass & Concentric Modular Design System with interactive guide and AI agent specification.",
+  "license": "MIT",
+  "files": [
+    "tokens.css",
+    "components.css",
+    "index.html",
+    "AGENT_GUIDE.md",
+    "CHANGELOG.md",
+    "README.md"
+  ],
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./components.css": "./components.css",
+    "./agent-guide": "./AGENT_GUIDE.md"
+  },
+  "keywords": [
+    "design-system",
+    "css",
+    "glassmorphism",
+    "concentric-radii",
+    "ui-kit",
+    "mobile-first"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TobiasjSchreiber/liquid-modular-ui.git"
+  }
+}

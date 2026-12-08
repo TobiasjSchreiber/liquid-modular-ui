@@ -1,0 +1,118 @@
+/* ==========================================================================
+   [CSS 01] DESIGN TOKENS, THEMES & PERFORMANCE MODE
+   ========================================================================== */
+:root {
+  /* Core Palette (OLED Dark Default) */
+  --bg-color: #000000;
+  --card-bg: #181818;
+  --modal-bg: #2C2C2E;
+  --text-main: #FFFFFF;
+  --text-sub: #999999;
+  --border-color: #333333;
+  --item-bg: rgba(255, 255, 255, 0.06);
+  --track-bg: #2C2C30;
+  --btn-secondary-bg: #444446;
+
+  /* Accent & Semantic Colors */
+  --accent-blue: #3A82F7;
+  --accent-orange: #FF5A00;
+  --accent-green: #34C759;
+  --accent-red: #FF3B30;
+  --accent-purple: #AF52DE;
+  --accent-teal: #30B0C7;
+
+  /* Liquid Glass & Surfaces */
+  --modal-glass: rgba(25, 25, 25, 0.32);
+  --modal-border: rgba(45, 45, 45, 0.62);
+  --modal-input-bg: var(--item-bg);
+  --modal-input-border: rgba(255, 255, 255, 0.08);
+  --modal-blur: 50px;
+  --modal-border-width: 1px;
+  --modal-shadow: rgba(0, 0, 0, 0.50);
+  --glass-bg: rgba(0, 0, 0, 0.82);
+  --nav-glass-bg: rgba(28, 28, 30, 0.72);
+  --overlay-bg: rgba(0, 0, 0, 0.70);
+  --grid-line: rgba(255, 255, 255, 0.10);
+  --segment-bg: rgba(255, 255, 255, 0.10);
+
+  /* Modular Liquid Glass Rim (.glass-rim) */
+  --glass-rim-top: 1.5px;
+  --glass-rim-side: 1px;
+  --glass-rim-bottom: 1.5px;
+  --glass-rim-edge: rgba(255, 255, 255, 0.04);
+  --glass-rim-mid: rgba(255, 255, 255, 0.16);
+
+  /* Concentric Margin & Radius Tokens */
+  --zone-tile: 14px;      /* Outer padding for cards/modals & sub-tile inset */
+  --zone-text: 28px;      /* Optical text frame (14px outer + 14px inner) */
+  --zone-action: 21px;    /* Bottom action button inset (14px + 7px) */
+  --radius-modal: 28px;
+  --radius-card: 24px;
+  --radius-subtile: 14px;
+  --radius-btn: 12px;     /* Konzentrisch in der 21px Zwischen-Zone (< 14px Sub-Kachel) */
+  --radius-btn-sm: 10px;
+  --radius-input: 12px;
+  --radius-pill: 999px;
+
+  /* 5-Step Typography Scale & 4 Weights */
+  --fs-display: 26px;     /* Modal titles, KPI values, page headers */
+  --fs-title: 18px;       /* Card titles */
+  --fs-body: 14px;        /* Body copy, list titles, buttons, inputs */
+  --fs-meta: 13px;        /* Section headers (600) & subtitles (400) */
+  --fs-caption: 12px;     /* Badges, pills, compact meta */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Signature Subtle Noise Texture */
+  --noise-img: url("data:image/svg+xml,%3Csvg width='150' height='150' viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+
+  interpolate-size: allow-keywords;
+}
+
+/* Light Theme Override */
+body.theme-light {
+  --bg-color: #EFEFF4;
+  --card-bg: #FFFFFF;
+  --modal-bg: #F2F2F7;
+  --text-main: #111113;
+  --text-sub: #66666E;
+  --border-color: #D5D5DC;
+  --item-bg: rgba(0, 0, 0, 0.045);
+  --track-bg: #D1D1D6;
+  --btn-secondary-bg: #E2E2E8;
+  --accent-blue: #007AFF;
+  --accent-orange: #FF6B00;
+  --modal-glass: rgba(255, 255, 255, 0.72);
+  --modal-border: rgba(0, 0, 0, 0.10);
+  --modal-input-border: rgba(0, 0, 0, 0.09);
+  --modal-shadow: rgba(0, 0, 0, 0.16);
+  --glass-bg: rgba(239, 239, 244, 0.80);
+  --nav-glass-bg: rgba(255, 255, 255, 0.78);
+  --overlay-bg: rgba(0, 0, 0, 0.32);
+  --grid-line: rgba(0, 0, 0, 0.08);
+  --segment-bg: rgba(0, 0, 0, 0.07);
+  --glass-rim-edge: rgba(0, 0, 0, 0.04);
+  --glass-rim-mid: rgba(255, 255, 255, 0.85);
+  --noise-img: url("data:image/svg+xml,%3Csvg width='150' height='150' viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Performance Mode (Low-End Devices / Reduced Effects) */
+body.performance-mode {
+  --noise-img: none !important;
+  --modal-glass: var(--card-bg) !important;
+  --glass-bg: var(--bg-color) !important;
+  --nav-glass-bg: var(--card-bg) !important;
+  --overlay-bg: rgba(0, 0, 0, 0.88) !important;
+}
+body.performance-mode *,
+body.performance-mode *::before,
+body.performance-mode *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition: none !important;
+  animation: none !important;
+}

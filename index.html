@@ -1,0 +1,4060 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Liquid Modular UI — Open-Source Design System &amp; Interactive Guide</title>
+  <!--
+    ============================================================================
+    LIQUID MODULAR UI — OPEN-SOURCE DESIGN SYSTEM & INTERACTIVE DEMO APP
+    ============================================================================
+    License: MIT
+    Zero dependencies · Pure HTML5, CSS3 & Vanilla JavaScript (ES6+)
+    Responsive: Mobile (< 850px), Tablet & Desktop (>= 850px)
+
+    Modular Structure inside this single file:
+      [CSS 01] Design Tokens, Themes (Dark OLED / Light) & Performance Mode
+      [CSS 02] Base Reset, Scrollbars, Noise Texture & Liquid Glass Rim
+      [CSS 03] App Layout, Sticky Headers & Responsive Navigation (Header + Floating Dock + App Folder)
+      [CSS 04] Card System (Card, CardSection, StatCard, InfoRow)
+      [CSS 05] Modular List System (ModularList, Group, Item, Accordion, Navigable)
+      [CSS 06] Interactive Controls (Button, Squish Guard, Toggle, BouncyTabs, Segmented, Inputs, Badges)
+      [CSS 07] Modals, Liquid Spring Animations, Toast & Search Overlay
+      [CSS 08] Guide Blueprints & Responsive Grids
+
+      [JS  01] Icons Registry (Crisp SVG paths, zero emojis)
+      [JS  02] LiquidSpring Physics Engine (120fps WAAPI analytical damped oscillator)
+      [JS  03] Modular UI Component Builders (UI.card, UI.list, UI.button, ...)
+      [JS  04] Toast Manager (Liquid drop-in notifications)
+      [JS  05] Modal Stack Manager (Trigger-morph, submodal stack, dirty-state shake)
+      [JS  06] Navigation, App Folder & Global Search Overlay
+      [JS  07] Interactive Design Guide Pages (Content = Rules & Live Demos)
+    ============================================================================
+  -->
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./components.css">
+  <style>
+    /* ==========================================================================
+       [CSS 08] GUIDE LAYOUT GRIDS & INTERACTIVE BLUEPRINT HELPERS
+       ========================================================================== */
+    .dg-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 850px) {
+      .dg-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .dg-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 850px) {
+      .dg-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .dg-grid-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 700px) {
+      .dg-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .dg-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: var(--fs-caption);
+      background: var(--item-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--text-main);
+    }
+
+    .dg-prose {
+      margin: 0;
+      font-size: var(--fs-body);
+      line-height: 1.55;
+      color: var(--text-sub);
+    }
+    .dg-prose strong { color: var(--text-main); font-weight: var(--fw-semibold); }
+
+    /* Concentric Geometry Blueprint (1:1 true-to-scale standalone 28px modal frame) */
+    .dg-blueprint-outer {
+      position: relative;
+      border-radius: var(--radius-modal); /* 28px */
+      padding: var(--zone-tile);          /* 14px Kachel-Zone */
+      background: rgba(58, 130, 247, 0.12);
+      border: 1px dashed rgba(58, 130, 247, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dg-blueprint-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: var(--fs-caption);
+      font-weight: var(--fw-semibold);
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .dg-blueprint-tile {
+      border-radius: var(--radius-subtile); /* 28px - 14px = 14px */
+      padding: var(--zone-tile);            /* +14px = 28px Text-Zone */
+      background: rgba(52, 199, 89, 0.12);
+      border: 1px dashed rgba(52, 199, 89, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dg-blueprint-action {
+      margin: 0 7px 7px 7px;                /* 14px + 7px = 21px Zwischen-Zone */
+      border-radius: var(--radius-btn);     /* 12px konzentrischer Button-Radius */
+      padding: 14px 16px;
+      background: rgba(255, 90, 0, 0.14);
+      border: 1px dashed rgba(255, 90, 0, 0.6);
+      text-align: center;
+      font-size: var(--fs-body);
+      font-weight: var(--fw-semibold);
+      color: var(--text-main);
+    }
+
+    /* Color Swatches (bündiger Farb-Header ohne extra Innen-Radius-Kollision) */
+    .dg-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .dg-swatch {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border-radius: var(--radius-subtile);
+      background: var(--item-bg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .dg-swatch-chip {
+      height: 44px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .dg-swatch-meta {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dg-swatch-name {
+      font-size: var(--fs-caption);
+      font-weight: var(--fw-semibold);
+      color: var(--text-main);
+    }
+    .dg-swatch-val {
+      font-size: var(--fs-caption);
+      color: var(--text-sub);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Long-Press Progress Bar */
+    .dg-hold-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--item-bg);
+      text-align: center;
+      user-select: none;
+    }
+    .dg-hold-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(58, 130, 247, 0.24);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout" id="app-root">
+    <!-- Top Gradual Blur Gradient (blurs scrolling content softly behind sticky header) -->
+    <div class="top-gradual-blur" id="top-gradual-blur" aria-hidden="true"></div>
+
+    <!-- Scrollable Main Content (contains sticky Desktop header so content glides underneath) -->
+    <main class="content-area" id="content-area">
+      <header class="app-header">
+        <div class="app-brand" id="desktop-page-title">Übersicht</div>
+
+        <nav class="tablet-header-nav" id="tablet-header-nav" aria-label="Hauptnavigation"></nav>
+
+        <div class="header-actions">
+          <button class="header-icon-btn" id="desktop-settings-btn" title="Einstellungen öffnen" aria-label="Einstellungen öffnen"></button>
+        </div>
+      </header>
+      <div id="page-slot"></div>
+    </main>
+
+    <!-- Mobile Floating Bottom Navigation (< 850px) -->
+    <div class="mobile-floating-nav-dock" id="mobile-nav-dock">
+      <div class="mobile-nav-pill" id="mobile-nav-pill">
+        <div class="mobile-nav-pill-bg"></div>
+        <div class="mobile-nav-pill-track" id="mobile-nav-track"></div>
+      </div>
+      <button class="mobile-nav-folder squishable" id="mobile-folder-btn" aria-label="Alle Bereiche öffnen">
+        <span class="mobile-nav-folder-inner" id="mobile-folder-icon"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Search Overlay -->
+  <div class="search-overlay-backdrop" id="search-backdrop"></div>
+  <div class="search-overlay-container" id="search-container">
+    <div class="search-overlay-inner">
+      <div class="search-overlay-bar-row">
+        <div class="search-overlay-pill">
+          <span id="search-pill-icon" style="color: var(--text-sub); display: inline-flex;"></span>
+          <input
+            type="search"
+            id="search-overlay-input"
+            class="search-overlay-input"
+            placeholder="Regeln, Tokens oder Komponenten suchen..."
+            autocomplete="nope"
+            autocorrect="off"
+            spellcheck="false"
+          />
+        </div>
+        <button class="search-overlay-close squishable" id="search-close-btn" aria-label="Suche schließen"></button>
+      </div>
+      <div class="search-overlay-results" id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Liquid Gooey SVG Filter & FAB Menu -->
+  <svg aria-hidden="true" style="position:fixed;width:0;height:0;pointer-events:none;overflow:hidden;">
+    <defs>
+      <filter id="fab-goo-filter" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7.5" result="blur"></feGaussianBlur>
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 21 -8" result="goo"></feColorMatrix>
+      </filter>
+    </defs>
+  </svg>
+  <div class="fab-overlay" id="fab-overlay"></div>
+  <div class="fab-goo-stage" id="fab-goo-stage" aria-hidden="true"></div>
+  <div class="fab-actions-layer" id="fab-actions-layer"></div>
+  <button class="fab" id="fab-main-btn" aria-label="Schnellaktionen öffnen" title="Schnellaktionen"></button>
+
+  <!-- Global Modal Backdrop & Stack Root -->
+  <div class="modal-global-backdrop" id="modal-global-backdrop"></div>
+  <div id="modal-stack-root"></div>
+
+  <!-- Toast Root -->
+  <div id="toast-root"></div>
+
+  <script>
+    /* ==========================================================================
+       [JS 01] ICONS REGISTRY (Pure Inline SVG — Zero Emojis, Zero Dependencies)
+       ========================================================================== */
+    const Icons = (() => {
+      const paths = {
+        layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>',
+        grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        palette: '<circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/>',
+        sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>',
+        window: '<rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="7" cy="6.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="10" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>',
+        folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+        search: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>',
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+        back: '<polyline points="15 18 9 12 15 6"/>',
+        chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+        chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+        bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+        sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>',
+        check: '<polyline points="20 6 9 17 4 12"/>',
+        plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+        alertTriangle: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+      };
+
+      function svg(name, size = 20, strokeWidth = 2) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+      }
+      return { svg };
+    })();
+
+    /* ==========================================================================
+       [JS 02] LIQUID SPRING PHYSICS ENGINE (Analytical Damped Oscillator, WAAPI)
+       ========================================================================== */
+    const LiquidSpring = (() => {
+      function evalSpringProgress(t, stiffness, damping, mass) {
+        if (t <= 0) return 0;
+        const wn = Math.sqrt(stiffness / mass);
+        const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+        if (zeta < 0.999) {
+          const wd = wn * Math.sqrt(1 - zeta * zeta);
+          const env = Math.exp(-zeta * wn * t);
+          return 1 - env * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t));
+        }
+        if (zeta <= 1.001) return 1 - Math.exp(-wn * t) * (1 + wn * t);
+        const sq = Math.sqrt(zeta * zeta - 1);
+        const s1 = -wn * (zeta - sq);
+        const s2 = -wn * (zeta + sq);
+        return 1 - (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1);
+      }
+
+      function evalSoftStartTime(t, delaySec, sharpness = 28) {
+        if (delaySec <= 0) return t;
+        const num = Math.log(1 + Math.exp(sharpness * (t - delaySec)));
+        const den = Math.log(1 + Math.exp(-sharpness * delaySec));
+        return Math.max(0, (num - den) / sharpness);
+      }
+
+      function buildOpenKeyframes(fromX, fromY, fromSX, fromSY, restW, restH, delayedScale, ghostSize = null) {
+        const span = Math.hypot(restW, restH);
+        const sizeFactor = Math.max(0, Math.min(1, (span - 380) / 380));
+        const distFactor = delayedScale ? Math.min(1, Math.hypot(fromX, fromY) / 220) : 0;
+        const scaleDelaySec = delayedScale ? 0.09 + distFactor * 0.06 : 0;
+
+        const posK = delayedScale ? 380 - sizeFactor * 20 : 370 - sizeFactor * 30;
+        const posC = delayedScale ? 32 + sizeFactor * 3 : 28 + sizeFactor * 8;
+        const posM = delayedScale ? 0.70 + sizeFactor * 0.04 : 0.8 + sizeFactor * 0.08;
+        const sxK = delayedScale ? 430 - sizeFactor * 35 : 385 - sizeFactor * 35;
+        const sxC = delayedScale ? 23.0 + sizeFactor * 3.8 : 24.5 + sizeFactor * 11.5;
+        const sxM = delayedScale ? 0.74 + sizeFactor * 0.05 : 0.78 + sizeFactor * 0.1;
+        const syK = delayedScale ? 395 - sizeFactor * 30 : 355 - sizeFactor * 25;
+        const syC = delayedScale ? 22.2 + sizeFactor * 3.8 : 23.5 + sizeFactor * 11.5;
+        const syM = delayedScale ? 0.77 + sizeFactor * 0.05 : 0.8 + sizeFactor * 0.1;
+        const totalSec = delayedScale ? (0.50 - sizeFactor * 0.04) + distFactor * 0.02 : 0.42 - sizeFactor * 0.08;
+        const steps = delayedScale ? 40 : 28;
+        const keyframes = [];
+
+        const hasGhost = Boolean(ghostSize && ghostSize.width > 0 && ghostSize.height > 0);
+        const ghostKeyframes = hasGhost ? [] : null;
+        const areaRatio = hasGhost ? Math.sqrt((restW * restH) / Math.max(1, ghostSize.width * ghostSize.height)) : 1;
+        const targetGhostScale = hasGhost ? Math.min(1.65, Math.max(1.16, areaRatio * 0.45)) : 1;
+
+        const modalFadeStartSec = hasGhost ? 0.025 : 0;
+        const modalFadeEndSec = hasGhost ? Math.max(modalFadeStartSec + 0.08, scaleDelaySec + 0.07) : 0.12;
+        const ghostFadeStartSec = 0.03;
+        const ghostFadeEndSec = Math.max(ghostFadeStartSec + 0.075, scaleDelaySec + 0.055);
+
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * totalSec;
+          const isLast = i === steps;
+          const tScale = delayedScale ? evalSoftStartTime(t, scaleDelaySec, 28) : t;
+          const pPos = isLast ? 1 : evalSpringProgress(t, posK, posC, posM);
+          const pSX = isLast ? 1 : evalSpringProgress(tScale, sxK, sxC, sxM);
+          const pSY = isLast ? 1 : evalSpringProgress(tScale, syK, syC, syM);
+          const x = isLast ? 0 : fromX * (1 - pPos);
+          const y = isLast ? 0 : fromY * (1 - pPos);
+          const sx = isLast ? 1 : fromSX + (1 - fromSX) * pSX;
+          const sy = isLast ? 1 : fromSY + (1 - fromSY) * pSY;
+
+          let op;
+          if (isLast) {
+            op = 1;
+          } else if (hasGhost) {
+            const mProg = Math.max(0, Math.min(1, (t - modalFadeStartSec) / Math.max(0.001, modalFadeEndSec - modalFadeStartSec)));
+            op = mProg * mProg * (3 - 2 * mProg);
+          } else {
+            const opP = Math.min(1, t / 0.12);
+            op = 1 - Math.pow(1 - opP, 3);
+          }
+
+          keyframes.push({
+            transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+            opacity: Number(op.toFixed(3))
+          });
+
+          if (ghostKeyframes) {
+            const gx = isLast ? -fromX : -fromX * pPos;
+            const gy = isLast ? -fromY : -fromY * pPos;
+            const gs = isLast ? targetGhostScale : 1 + (targetGhostScale - 1) * Math.max(0, (pSX + pSY) * 0.5);
+            const gProg = Math.max(0, Math.min(1, (t - ghostFadeStartSec) / Math.max(0.001, ghostFadeEndSec - ghostFadeStartSec)));
+            const gOp = isLast ? 0 : 1 - gProg * gProg * (3 - 2 * gProg);
+            ghostKeyframes.push({
+              transform: `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0) scale3d(${gs.toFixed(4)}, ${gs.toFixed(4)}, 1)`,
+              opacity: Number(gOp.toFixed(3))
+            });
+          }
+        }
+        return { keyframes, ghostKeyframes, durationMs: Math.round(totalSec * 1000) };
+      }
+
+      function buildCloseKeyframes(toX, toY, toSX, toSY, hasOrigin, ghostParams = null) {
+        const distFactor = hasOrigin ? Math.min(1, Math.hypot(toX, toY) / 220) : 0;
+        const totalSec = hasOrigin ? 0.29 + distFactor * 0.05 : 0.21;
+        const posDelaySec = hasOrigin ? 0.045 + distFactor * 0.04 : 0;
+        const steps = 32;
+        const endScaleRaw = Math.max(0.0001, evalSpringProgress(totalSec, 460, 37, 0.70));
+        const endPosRaw = Math.max(0.0001, evalSpringProgress(hasOrigin ? evalSoftStartTime(totalSec, posDelaySec, 30) : totalSec, 390, 34, 0.72));
+
+        const hasGhost = Boolean(ghostParams && ghostParams.ghostWidth > 0 && ghostParams.ghostHeight > 0);
+        const ghostKeyframes = hasGhost ? [] : null;
+        const areaRatio = hasGhost ? Math.sqrt((ghostParams.restWidth * ghostParams.restHeight) / Math.max(1, ghostParams.ghostWidth * ghostParams.ghostHeight)) : 1;
+        const startGhostScale = hasGhost ? Math.min(1.65, Math.max(1.16, areaRatio * 0.45)) : 1;
+        const keyframes = [];
+
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const t = frac * totalSec;
+          const isLast = i === steps;
+          const pScale = isLast ? 1 : Math.min(1, evalSpringProgress(t, 460, 37, 0.70) / endScaleRaw);
+          const tPos = hasOrigin ? evalSoftStartTime(t, posDelaySec, 30) : t;
+          const pPos = isLast ? 1 : Math.min(1, evalSpringProgress(tPos, 390, 34, 0.72) / endPosRaw);
+          const x = isLast ? toX : toX * pPos;
+          const y = isLast ? toY : toY * pPos;
+          const sx = isLast ? toSX : 1 + (toSX - 1) * pScale;
+          const sy = isLast ? toSY : 1 + (toSY - 1) * pScale;
+
+          let op;
+          if (isLast) {
+            op = 0;
+          } else if (hasGhost) {
+            const fp = Math.max(0, Math.min(1, (frac - 0.38) / 0.44));
+            op = 1 - fp * fp * (3 - 2 * fp);
+          } else {
+            const fadeStart = hasOrigin ? 0.68 : 0.45;
+            const fp = Math.max(0, Math.min(1, (frac - fadeStart) / (1 - fadeStart)));
+            op = 1 - fp * fp * (3 - 2 * fp);
+          }
+
+          keyframes.push({
+            transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+            opacity: Number(op.toFixed(3))
+          });
+
+          if (ghostKeyframes) {
+            const gx = isLast ? 0 : -toX * (1 - pPos);
+            const gy = isLast ? 0 : -toY * (1 - pPos);
+            const gs = isLast ? 1 : startGhostScale + (1 - startGhostScale) * pScale;
+            const gp = Math.max(0, Math.min(1, (frac - 0.36) / 0.42));
+            const gOp = isLast ? 1 : gp * gp * (3 - 2 * gp);
+            ghostKeyframes.push({
+              transform: `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0) scale3d(${gs.toFixed(4)}, ${gs.toFixed(4)}, 1)`,
+              opacity: Number(gOp.toFixed(3))
+            });
+          }
+        }
+        return { keyframes, ghostKeyframes, durationMs: Math.round(totalSec * 1000) };
+      }
+
+      function buildDropKeyframes(startY = -88, startSX = 0.48, startSY = 0.66) {
+        const totalSec = 0.48;
+        const steps = 36;
+        const keyframes = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * totalSec;
+          const isLast = i === steps;
+          const pY = isLast ? 1 : evalSpringProgress(t, 380, 32, 0.70);
+          const tS = evalSoftStartTime(t, 0.11, 28);
+          const pSX = isLast ? 1 : evalSpringProgress(tS, 430, 23, 0.74);
+          const pSY = isLast ? 1 : evalSpringProgress(tS, 395, 22.2, 0.77);
+          const y = isLast ? 0 : startY * (1 - pY);
+          const sx = isLast ? 1 : startSX + (1 - startSX) * pSX;
+          const sy = isLast ? 1 : startSY + (1 - startSY) * pSY;
+          const opP = Math.min(1, t / 0.12);
+          const op = isLast ? 1 : 1 - Math.pow(1 - opP, 3);
+          keyframes.push({
+            transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+            opacity: Number(op.toFixed(3))
+          });
+        }
+        return { keyframes, durationMs: Math.round(totalSec * 1000) };
+      }
+
+      function buildDropExitKeyframes(endY = -84, endSX = 0.48, endSY = 0.66) {
+        const totalSec = 0.26;
+        const steps = 26;
+        const endScaleRaw = Math.max(0.0001, evalSpringProgress(totalSec, 460, 37, 0.70));
+        const endPosRaw = Math.max(0.0001, evalSpringProgress(evalSoftStartTime(totalSec, 0.05, 30), 390, 34, 0.72));
+        const keyframes = [];
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const t = frac * totalSec;
+          const isLast = i === steps;
+          const pS = isLast ? 1 : Math.min(1, evalSpringProgress(t, 460, 37, 0.70) / endScaleRaw);
+          const pP = isLast ? 1 : Math.min(1, evalSpringProgress(evalSoftStartTime(t, 0.05, 30), 390, 34, 0.72) / endPosRaw);
+          const y = isLast ? endY : endY * pP;
+          const sx = isLast ? endSX : 1 + (endSX - 1) * pS;
+          const sy = isLast ? endSY : 1 + (endSY - 1) * pS;
+          const fadeP = Math.max(0, Math.min(1, (frac - 0.5) / 0.5));
+          const op = isLast ? 0 : 1 - fadeP * fadeP * (3 - 2 * fadeP);
+          keyframes.push({
+            transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+            opacity: Number(op.toFixed(3))
+          });
+        }
+        return { keyframes, durationMs: Math.round(totalSec * 1000) };
+      }
+
+      return { evalSpringProgress, buildOpenKeyframes, buildCloseKeyframes, buildDropKeyframes, buildDropExitKeyframes };
+    })();
+
+    /* ==========================================================================
+       [JS 03] GLOBAL APP STATE (Theme, Performance Mode, Liquid Morph)
+       ========================================================================== */
+    const AppState = {
+      theme: 'dark',
+      accentColor: '#3A82F7',
+      accentRaw: '#3A82F7',
+      performanceMode: false,
+      liquidMorph: true,
+      isFullScreen: false,
+      layoutScale: 100,
+      currentPage: 'overview',
+      isFolderOpen: false,
+      isSearchOpen: false,
+
+      setAccentColor(hex) {
+        const next = hex || '#3A82F7';
+        this.accentColor = next;
+        this.accentRaw = next;
+        document.documentElement.style.setProperty('--accent-blue', next);
+        document.querySelectorAll('[data-accent-preview-text]').forEach((el) => {
+          el.style.color = next;
+          el.textContent = next;
+        });
+        document.querySelectorAll('[data-accent-dot]').forEach((el) => {
+          el.style.backgroundColor = next;
+        });
+      },
+
+      setLayoutScale(scale) {
+        this.layoutScale = Math.max(70, Math.min(140, scale));
+        document.documentElement.style.zoom = `${this.layoutScale}%`;
+        document.querySelectorAll('[data-zoom-display]').forEach((el) => { el.textContent = `${this.layoutScale}%`; });
+      },
+
+      toggleFullScreen() {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().then(() => {
+              this.isFullScreen = true;
+              SettingsModal.sync();
+            }).catch(() => {
+              this.isFullScreen = !this.isFullScreen;
+              SettingsModal.sync();
+            });
+          } else {
+            this.isFullScreen = !this.isFullScreen;
+            SettingsModal.sync();
+          }
+        } else {
+          document.exitFullscreen?.().finally(() => {
+            this.isFullScreen = false;
+            SettingsModal.sync();
+          });
+        }
+      },
+
+      setTheme(mode) {
+        this.theme = mode;
+        document.body.classList.toggle('theme-light', mode === 'light');
+        const iconSvg = Icons.svg(mode === 'light' ? 'moon' : 'sun', 19);
+        const btn = document.getElementById('desktop-theme-btn');
+        if (btn) btn.innerHTML = iconSvg;
+        document.querySelectorAll('[data-action="toggle-theme"]').forEach((el) => { el.innerHTML = iconSvg; });
+        document.querySelectorAll('[data-sync-toggle="theme"]').forEach((el) => { el.checked = mode === 'light'; });
+      },
+
+      setPerformanceMode(enabled) {
+        this.performanceMode = enabled;
+        document.body.classList.toggle('performance-mode', enabled);
+        document.querySelectorAll('[data-sync-toggle="perf"]').forEach((el) => { el.checked = enabled; });
+      },
+
+      setLiquidMorph(enabled) {
+        this.liquidMorph = enabled;
+        document.querySelectorAll('[data-sync-toggle="morph"]').forEach((el) => { el.checked = enabled; });
+      }
+    };
+
+    /* ==========================================================================
+       [JS 04] MODULAR UI COMPONENT BUILDERS (Reusable HTML/DOM Factories)
+       ========================================================================== */
+    const UI = (() => {
+      function card({ title = '', subtitle = '', badge = '', headerRight = '', body = '', footer = '', footerRow = false, interactive = false, flush = false, highlighted = false, fullHeight = false, extraClass = '' }) {
+        const hasHeader = Boolean(title || subtitle || badge || headerRight);
+        const cls = [
+          'card',
+          fullHeight ? 'card--full-height' : '',
+          flush ? 'card--flush' : '',
+          highlighted ? 'card--highlighted' : '',
+          interactive ? 'squishable card--interactive' : 'no-squish',
+          extraClass
+        ].filter(Boolean).join(' ');
+
+        return `
+          <div class="${cls}">
+            ${hasHeader ? `
+              <div class="card-header ${flush ? 'card-header--flush' : ''} ${!subtitle ? 'card-header--centered' : ''}">
+                <div class="card-header-left">
+                  <div class="card-title-group">
+                    ${(title || badge) ? `
+                      <div class="card-title-row">
+                        ${title ? `<h3 class="card-title">${title}</h3>` : ''}
+                        ${badge}
+                      </div>` : ''}
+                    ${subtitle ? `<div class="card-subtitle">${subtitle}</div>` : ''}
+                  </div>
+                </div>
+                ${headerRight ? `<div class="card-header-right">${headerRight}</div>` : ''}
+              </div>` : ''}
+            ${body ? `<div class="card-body">${body}</div>` : ''}
+            ${footer ? `<div class="card-footer ${footerRow ? 'card-footer--row' : ''}">${footer}</div>` : ''}
+          </div>
+        `;
+      }
+
+      function cardSection({ title = '', right = '', surface = false, content = '' }) {
+        return `
+          <div class="card-section">
+            ${(title || right) ? `
+              <div class="card-section-header">
+                ${title ? `<span class="card-section-title">${title}</span>` : '<span></span>'}
+                ${right}
+              </div>` : ''}
+            ${surface ? `<div class="card-section-surface">${content}</div>` : content}
+          </div>
+        `;
+      }
+
+      function statCard({ label, value, right = '', meta = '', interactive = false, attrs = '' }) {
+        return `
+          <div class="card stat-card ${interactive ? 'squishable card--interactive' : 'no-squish'}" ${attrs}>
+            <div class="stat-card-header">
+              <span class="stat-card-label">${label}</span>
+              ${right}
+            </div>
+            <div class="stat-card-value">${value}</div>
+            ${meta ? `<div class="stat-card-meta">${meta}</div>` : ''}
+          </div>
+        `;
+      }
+
+      function infoRow({ label, value, valueColor = '', navigable = false, attrs = '' }) {
+        return `
+          <div class="info-row ${attrs ? 'squishable' : ''}" ${attrs}>
+            <span class="info-row-label">${label}</span>
+            <span class="info-row-value" ${valueColor ? `style="color:${valueColor}"` : ''}>
+              ${value}
+              ${navigable ? Icons.svg('chevronRight', 14, 2.4) : ''}
+            </span>
+          </div>
+        `;
+      }
+
+      function toggle({ id = '', checked = false, small = false, syncKey = '', attrs = '' }) {
+        return `
+          <label class="toggle-switch ${small ? 'small' : ''}">
+            <input type="checkbox" class="toggle-input" ${id ? `id="${id}"` : ''} ${checked ? 'checked' : ''} ${syncKey ? `data-sync-toggle="${syncKey}"` : ''} ${attrs}>
+            <span class="toggle-slider"></span>
+          </label>
+        `;
+      }
+
+      function modularList({ headerTitle = '', headerAction = '', cardMode = false, dividers = false, maxHeight = '', content = '' }) {
+        const inner = `<div class="modular-list ${dividers ? 'modular-list--dividers' : ''}">${content}</div>`;
+        const wrapped = maxHeight
+          ? `<div class="scroll-gradient-wrapper"><div class="scroll-gradient-inner" style="max-height:${maxHeight};padding-bottom:0px;">${inner}</div></div>`
+          : inner;
+        return `
+          <div class="modular-list-section">
+            ${(headerTitle || headerAction) ? `
+              <div class="modular-list-header">
+                ${headerTitle ? `<h4 class="modular-list-header-title">${headerTitle}</h4>` : '<span></span>'}
+                ${headerAction ? `<div class="modular-list-header-action">${headerAction}</div>` : ''}
+              </div>` : ''}
+            ${cardMode ? `<div class="modular-list-card">${wrapped}</div>` : wrapped}
+          </div>
+        `;
+      }
+
+      function modularListGroup({ title, action = '', dividers = false, content = '' }) {
+        return `
+          <div class="modular-list-group">
+            <div class="modular-list-group-header">
+              <span class="modular-list-group-title">${title}</span>
+              ${action ? `<div class="modular-list-header-action">${action}</div>` : ''}
+            </div>
+            <div class="modular-list ${dividers ? 'modular-list--dividers' : ''}">${content}</div>
+          </div>
+        `;
+      }
+
+      function modularListItem({ leading = '', title, subtitle = '', badge = '', trailing = '', navigable = false, expandableContent = '', attrs = '', muted = false }) {
+        const isExpandable = Boolean(expandableContent);
+        const isInteractive = Boolean(attrs || navigable || isExpandable);
+        const compact = !subtitle;
+        return `
+          <div class="modular-list-item ${compact ? 'modular-list-item--compact' : ''}" ${muted ? 'style="opacity:0.6"' : ''}>
+            <div class="modular-list-row ${isInteractive ? 'squishable' : 'no-squish'}" ${isExpandable ? 'data-accordion-toggle="true"' : ''} ${attrs} style="cursor:${isInteractive ? 'pointer' : 'default'}">
+              ${leading ? `<div class="modular-list-leading">${leading}</div>` : ''}
+              <div class="modular-list-body">
+                <div class="modular-list-title-line">
+                  <span class="modular-list-title">${title}</span>
+                  ${badge ? `<span class="modular-list-badge">${badge}</span>` : ''}
+                </div>
+                ${subtitle ? `<div class="modular-list-subtitle">${subtitle}</div>` : ''}
+              </div>
+              ${(trailing || isExpandable || navigable) ? `
+                <div class="modular-list-trailing">
+                  ${trailing}
+                  ${isExpandable ? `<span class="modular-list-chevron">${Icons.svg('chevronDown', 16, 2.4)}</span>` : ''}
+                  ${(!isExpandable && navigable) ? `<span class="modular-list-chevron">${Icons.svg('chevronRight', 16, 2.4)}</span>` : ''}
+                </div>` : ''}
+            </div>
+            ${isExpandable ? `
+              <div class="smooth-collapse">
+                <div class="smooth-collapse-inner">
+                  <div class="modular-list-expanded">${expandableContent}</div>
+                </div>
+              </div>` : ''}
+          </div>
+        `;
+      }
+
+      function initAccordions(root = document) {
+        root.querySelectorAll('[data-accordion-toggle="true"]').forEach((row) => {
+          if (row.dataset.bound) return;
+          row.dataset.bound = '1';
+          row.addEventListener('click', () => {
+            const item = row.closest('.modular-list-item');
+            const panel = item?.querySelector('.smooth-collapse');
+            const chevron = row.querySelector('.modular-list-chevron');
+            if (!panel) return;
+            const open = panel.classList.toggle('is-open');
+            if (chevron) chevron.classList.toggle('is-open', open);
+          });
+        });
+      }
+
+      function initBouncyTabs(container, onChange) {
+        const indicator = container.querySelector('.bouncy-tabs-indicator');
+        const bgEl = container.querySelector('.bouncy-tabs-bg');
+        const buttons = Array.from(container.querySelectorAll('.bouncy-tab-btn'));
+        let currentGeom = { left: 4, width: 60, height: 32 };
+        let isDragging = false;
+        let suppressClickUntil = 0;
+        let dragState = { pointerId: null, startX: 0, startY: 0, grabOffset: 0, dragLeft: null, holdTimer: null, hoveredBtn: null };
+
+        const getTabRects = () => {
+          const navRect = container.getBoundingClientRect();
+          return buttons.map((btn) => {
+            const r = btn.getBoundingClientRect();
+            return {
+              btn,
+              left: r.left - navRect.left,
+              width: r.width,
+              height: r.height,
+              screenCenterX: r.left + r.width / 2
+            };
+          });
+        };
+
+        const applyIndicator = (left, width, height, dragging = false, instant = false) => {
+          if (!indicator) return;
+          indicator.classList.toggle('is-dragging', dragging);
+          if (instant) indicator.style.transition = 'none';
+          indicator.style.width = `${width}px`;
+          indicator.style.height = `${height}px`;
+          indicator.style.transform = `translate3d(${left}px, 0, 0) scale(${dragging ? 1.06 : 1})`;
+          if (instant) {
+            indicator.offsetHeight;
+            indicator.style.transition = '';
+          }
+        };
+
+        let dragOver = 0;
+        let elasticAnims = [];
+        let prevTabLeft = null;
+        let skipNextTapElastic = false;
+
+        const solveBezierYAtX = (targetX) => {
+          if (targetX <= 0) return 0;
+          if (targetX >= 1) return 1;
+          let t = targetX;
+          for (let k = 0; k < 5; k++) {
+            const u = 1 - t;
+            const x = 3 * u * u * t * 0.34 + 3 * u * t * t * 0.64 + t * t * t;
+            const dx = 3 * u * u * 0.34 + 6 * u * t * (0.64 - 0.34) + 3 * t * t * (1 - 0.64);
+            if (Math.abs(dx) < 1e-5) break;
+            t = Math.max(0, Math.min(1, t - (x - targetX) / dx));
+          }
+          const u = 1 - t;
+          return 3 * u * u * t * 1.45 + 3 * u * t * t * 1.0 + t * t * t;
+        };
+
+        const runTapOvershoot = (fromLeft, toLeft) => {
+          if (AppState.performanceMode || !bgEl || typeof bgEl.animate !== 'function') return;
+          const tabs = getTabRects();
+          if (tabs.length < 2) return;
+          const minEdgeLeft = tabs[0].left;
+          const maxEdgeLeft = tabs[tabs.length - 1].left;
+          const navW = bgEl.offsetWidth || container.offsetWidth || 200;
+          const maxStretch = Math.min(9, Math.max(4, navW * 0.08));
+          const delta = toLeft - fromLeft;
+          const steps = 26;
+          const bgFrames = [];
+          let hasOvershoot = false;
+
+          for (let i = 0; i <= steps; i++) {
+            const f = i / steps;
+            const p = i === steps ? 1 : solveBezierYAtX(f);
+            const curLeft = fromLeft + delta * p;
+            let rawOver = 0;
+            if (curLeft < minEdgeLeft - 0.2) rawOver = curLeft - minEdgeLeft;
+            else if (curLeft > maxEdgeLeft + 0.2) rawOver = curLeft - maxEdgeLeft;
+            if (Math.abs(rawOver) > 0.2) hasOvershoot = true;
+            const absRaw = Math.abs(rawOver);
+            const overPx = absRaw > 0.2 ? Math.sign(rawOver) * Math.min(maxStretch, absRaw) : 0;
+            const absOver = Math.abs(overPx);
+            const syDrop = Math.min(0.035, (absOver / navW) * 0.35);
+            bgFrames.push({
+              transform: `translate3d(${(overPx * 0.5).toFixed(2)}px, 0, 0) scale3d(${(1 + absOver / navW).toFixed(4)}, ${(1 - syDrop).toFixed(4)}, 1)`
+            });
+          }
+
+          if (!hasOvershoot) return;
+          elasticAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+          elasticAnims = [
+            bgEl.animate(bgFrames, { duration: 420, easing: 'linear', fill: 'none' })
+          ];
+        };
+
+        const applyEdgeStretch = (overPx) => {
+          dragOver = overPx;
+          if (!bgEl || AppState.performanceMode || Math.abs(overPx) <= 0.05) {
+            if (bgEl) bgEl.style.transform = '';
+            return;
+          }
+          const w = bgEl.offsetWidth || 200;
+          const absOver = Math.abs(overPx);
+          const syDrop = Math.min(0.035, (absOver / w) * 0.35);
+          bgEl.style.transform = `translate3d(${(overPx * 0.5).toFixed(2)}px, 0, 0) scale3d(${(1 + absOver / w).toFixed(4)}, ${(1 - syDrop).toFixed(4)}, 1)`;
+        };
+
+        const releaseEdgeStretch = () => {
+          const startOver = dragOver;
+          dragOver = 0;
+          if (!bgEl) return;
+          const currentTransform = bgEl.style.transform;
+          bgEl.style.transform = '';
+          if (AppState.performanceMode || Math.abs(startOver) <= 0.4 || !currentTransform || typeof bgEl.animate !== 'function') return;
+          elasticAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+          elasticAnims = [
+            bgEl.animate(
+              [
+                { transform: currentTransform },
+                { transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)' }
+              ],
+              { duration: 280, easing: 'cubic-bezier(0.22, 1.32, 0.36, 1)', fill: 'none' }
+            )
+          ];
+        };
+
+        const setActive = (activeBtn, instant = false, notify = false) => {
+          if (!activeBtn) return;
+          buttons.forEach((b) => b.classList.toggle('is-active', b === activeBtn));
+          const navRect = container.getBoundingClientRect();
+          const btnRect = activeBtn.getBoundingClientRect();
+          const newLeft = btnRect.left - navRect.left;
+          const fromLeft = prevTabLeft;
+          prevTabLeft = newLeft;
+          currentGeom = { left: newLeft, width: btnRect.width, height: btnRect.height };
+          applyIndicator(currentGeom.left, currentGeom.width, currentGeom.height, false, instant);
+          if (!instant && !skipNextTapElastic && fromLeft !== null && Math.abs(newLeft - fromLeft) >= 1) {
+            runTapOvershoot(fromLeft, newLeft);
+          }
+          skipNextTapElastic = false;
+          if (notify && onChange) onChange(activeBtn.dataset.tab);
+        };
+
+        const initial = container.querySelector('.bouncy-tab-btn.is-active') || buttons[0];
+        requestAnimationFrame(() => setActive(initial, true, false));
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (Date.now() < suppressClickUntil) return;
+            setActive(btn, false, true);
+          });
+        });
+
+        container.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const navRect = container.getBoundingClientRect();
+          const pillCenter = navRect.left + currentGeom.left + currentGeom.width / 2;
+          const rawOffset = e.clientX - pillCenter;
+          dragState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            grabOffset: Math.abs(rawOffset) < currentGeom.width * 0.65 ? rawOffset : 0,
+            dragLeft: null,
+            holdTimer: null,
+            hoveredBtn: container.querySelector('.bouncy-tab-btn.is-active')
+          };
+          isDragging = false;
+          if (e.pointerType !== 'mouse') {
+            dragState.holdTimer = setTimeout(() => {
+              isDragging = true;
+              dragState.dragLeft = currentGeom.left;
+              applyIndicator(currentGeom.left, currentGeom.width, currentGeom.height, true);
+              if (navigator.vibrate) { try { navigator.vibrate(15); } catch (_) {} }
+            }, 260);
+          }
+        });
+
+        container.addEventListener('pointermove', (e) => {
+          if (dragState.pointerId !== e.pointerId) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          if (!isDragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            if (dragState.holdTimer) clearTimeout(dragState.holdTimer);
+            if (Math.abs(dx) >= Math.abs(dy)) {
+              isDragging = true;
+              try { container.setPointerCapture(e.pointerId); } catch (_) {}
+            } else {
+              dragState.pointerId = null;
+              return;
+            }
+          }
+          if (!isDragging) return;
+          const tabs = getTabRects();
+          if (tabs.length === 0) return;
+          const navRect = container.getBoundingClientRect();
+          const navW = container.offsetWidth || navRect.width || 200;
+          const maxOver = Math.min(9, Math.max(4, navW * 0.08));
+          const fingerCenter = (e.clientX - navRect.left) - dragState.grabOffset;
+          const fingerScreenX = navRect.left + fingerCenter;
+
+          let closest = tabs[0], minDiff = Math.abs(tabs[0].screenCenterX - fingerScreenX);
+          for (let i = 1; i < tabs.length; i++) {
+            const diff = Math.abs(tabs[i].screenCenterX - fingerScreenX);
+            if (diff < minDiff) { minDiff = diff; closest = tabs[i]; }
+          }
+
+          const minLeft = tabs[0].left;
+          const maxLeft = tabs[tabs.length - 1].left;
+          const rawLeft = fingerCenter - closest.width / 2;
+          let draggedLeft = rawLeft;
+          let over = 0;
+          if (rawLeft < minLeft) {
+            const rawOver = minLeft - rawLeft;
+            const elastic = maxOver * (1 - Math.exp(-rawOver / 42));
+            draggedLeft = minLeft - elastic;
+            over = -elastic;
+          } else if (rawLeft > maxLeft) {
+            const rawOver = rawLeft - maxLeft;
+            const elastic = maxOver * (1 - Math.exp(-rawOver / 42));
+            draggedLeft = maxLeft + elastic;
+            over = elastic;
+          }
+          applyEdgeStretch(over);
+
+          dragState.dragLeft = draggedLeft;
+          applyIndicator(draggedLeft, closest.width, closest.height, true);
+          if (dragState.hoveredBtn !== closest.btn) {
+            dragState.hoveredBtn = closest.btn;
+            buttons.forEach((b) => b.classList.toggle('is-active', b === closest.btn));
+            if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
+          }
+        });
+
+        const finishDrag = (e, cancelled = false) => {
+          if (dragState.holdTimer) clearTimeout(dragState.holdTimer);
+          if (dragState.pointerId !== e.pointerId) return;
+          try { if (container.hasPointerCapture(e.pointerId)) container.releasePointerCapture(e.pointerId); } catch (_) {}
+          releaseEdgeStretch();
+          const wasDragging = isDragging && dragState.dragLeft !== null;
+          const targetBtn = dragState.hoveredBtn;
+          isDragging = false;
+          dragState.pointerId = null;
+          dragState.dragLeft = null;
+
+          if (wasDragging && !cancelled && targetBtn) {
+            suppressClickUntil = Date.now() + 80;
+            skipNextTapElastic = true;
+            setActive(targetBtn, false, true);
+            return;
+          }
+          const active = container.querySelector('.bouncy-tab-btn.is-active') || buttons[0];
+          setActive(active, false, false);
+        };
+
+        container.addEventListener('pointerup', (e) => finishDrag(e, false));
+        container.addEventListener('pointercancel', (e) => finishDrag(e, true));
+
+        window.addEventListener('resize', () => {
+          const active = container.querySelector('.bouncy-tab-btn.is-active');
+          if (active) setActive(active, true, false);
+        });
+      }
+
+      return { card, cardSection, statCard, infoRow, toggle, modularList, modularListGroup, modularListItem, initAccordions, initBouncyTabs };
+    })();
+
+    /* ==========================================================================
+       [JS 05] TOAST MANAGER (Liquid Drop-In & Exit Notifications)
+       ========================================================================== */
+    const Toast = (() => {
+      let currentTimer = null;
+      let currentWrapper = null;
+
+      function show(message) {
+        const root = document.getElementById('toast-root');
+        if (currentTimer) { clearTimeout(currentTimer); currentTimer = null; }
+        if (currentWrapper) { currentWrapper.remove(); currentWrapper = null; }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'toast-wrapper';
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        wrapper.appendChild(toast);
+        root.appendChild(wrapper);
+        currentWrapper = wrapper;
+
+        if (!AppState.performanceMode && typeof toast.animate === 'function') {
+          if (AppState.liquidMorph) {
+            const { keyframes, durationMs } = LiquidSpring.buildDropKeyframes();
+            toast.animate(keyframes, { duration: durationMs, easing: 'linear', fill: 'none' });
+          } else {
+            toast.animate(
+              [{ transform: 'translate3d(0,-24px,0) scale(0.96)', opacity: 0 }, { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 }],
+              { duration: 200, easing: 'cubic-bezier(0.22,1,0.36,1)' }
+            );
+          }
+        }
+
+        currentTimer = setTimeout(() => {
+          if (!AppState.performanceMode && typeof toast.animate === 'function') {
+            const exit = AppState.liquidMorph
+              ? LiquidSpring.buildDropExitKeyframes()
+              : { keyframes: [{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: 'translate3d(0,-22px,0)', opacity: 0 }], durationMs: 170 };
+            const anim = toast.animate(exit.keyframes, { duration: exit.durationMs, easing: 'linear', fill: 'forwards' });
+            anim.onfinish = () => { if (currentWrapper === wrapper) { wrapper.remove(); currentWrapper = null; } };
+          } else {
+            if (currentWrapper === wrapper) { wrapper.remove(); currentWrapper = null; }
+          }
+        }, 2600);
+      }
+
+      return { show };
+    })();
+
+    /* ==========================================================================
+       [JS 05.5] TRIGGER MORPH GHOST (Flying Icon/Button Clone for Modal Morph)
+       ========================================================================== */
+    const TriggerMorphGhost = (() => {
+      const hiddenSourceMap = new Map();
+
+      function getEligibleGhostElement(el, options = {}) {
+        if (!el || !el.isConnected) return null;
+        if (!(el instanceof HTMLElement || el instanceof SVGElement)) return null;
+        if (el.hasAttribute('data-no-morph-ghost') || el.closest('[data-no-morph-ghost]')) return null;
+        if (el.matches('.card, .list-item, .modular-list-item, .modular-list-row')) return null;
+
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 14 || rect.height < 14 || rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth) {
+          return null;
+        }
+        if (rect.width > Math.min(200, window.innerWidth * 0.6) || rect.height > 72) return null;
+        if (el.getElementsByTagName('*').length > 16) return null;
+
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || parseFloat(cs.opacity) <= 0.05) return null;
+        if (cs.visibility === 'hidden' && !(options.allowSelfHidden && hiddenSourceMap.has(el))) return null;
+
+        return { el, rect };
+      }
+
+      function hideTriggerSource(el) {
+        const existing = hiddenSourceMap.get(el);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          hiddenSourceMap.set(el, { count: 1, prevVisibility: el.style.visibility });
+          el.style.visibility = 'hidden';
+        }
+        let released = false;
+        return () => {
+          if (released) return;
+          released = true;
+          const entry = hiddenSourceMap.get(el);
+          if (!entry) return;
+          entry.count -= 1;
+          if (entry.count <= 0) {
+            hiddenSourceMap.delete(el);
+            try { el.style.visibility = entry.prevVisibility; } catch (_) {}
+          }
+        };
+      }
+
+      function runTriggerGhostAnimation(sourceEl, rect, keyframes, durationMs, zIndex, onFinished) {
+        if (!keyframes || keyframes.length === 0) {
+          if (onFinished) onFinished();
+          return { stop: () => {} };
+        }
+
+        const cs = window.getComputedStyle(sourceEl);
+        const wrapper = document.createElement('div');
+        wrapper.setAttribute('data-morph-ghost', 'true');
+        wrapper.setAttribute('aria-hidden', 'true');
+        Object.assign(wrapper.style, {
+          position: 'fixed',
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          margin: '0',
+          padding: '0',
+          boxSizing: 'border-box',
+          zIndex: String(zIndex),
+          pointerEvents: 'none',
+          transformOrigin: '50% 50%',
+          willChange: 'transform, opacity',
+          contain: 'layout style',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: cs.color
+        });
+
+        const clone = sourceEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.setAttribute('aria-hidden', 'true');
+        clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+
+        if (clone instanceof HTMLElement) {
+          Object.assign(clone.style, {
+            position: 'relative',
+            left: 'auto', top: 'auto', right: 'auto', bottom: 'auto',
+            margin: '0',
+            width: '100%', height: '100%',
+            boxSizing: 'border-box',
+            display: cs.display === 'inline' ? 'inline-flex' : cs.display,
+            flexDirection: cs.flexDirection,
+            alignItems: cs.alignItems,
+            justifyContent: cs.justifyContent,
+            gap: cs.gap,
+            padding: cs.padding,
+            backgroundColor: cs.backgroundColor,
+            backgroundImage: cs.backgroundImage,
+            color: cs.color,
+            border: cs.border,
+            borderRadius: cs.borderRadius,
+            boxShadow: cs.boxShadow,
+            fontFamily: cs.fontFamily,
+            fontSize: cs.fontSize,
+            fontWeight: cs.fontWeight,
+            lineHeight: cs.lineHeight,
+            whiteSpace: cs.whiteSpace,
+            overflow: 'hidden',
+            visibility: 'visible',
+            opacity: '1',
+            transform: 'none',
+            transition: 'none',
+            animation: 'none',
+            pointerEvents: 'none',
+            backdropFilter: 'none',
+            webkitBackdropFilter: 'none'
+          });
+        }
+
+        wrapper.appendChild(clone);
+        document.body.appendChild(wrapper);
+
+        let cleaned = false;
+        let anim = null;
+        const cleanup = (notify) => {
+          if (cleaned) return;
+          cleaned = true;
+          if (anim) { try { anim.cancel(); } catch (_) {} anim = null; }
+          if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+          if (notify && onFinished) onFinished();
+        };
+
+        if (typeof wrapper.animate === 'function') {
+          anim = wrapper.animate(keyframes, { duration: durationMs, easing: 'linear', fill: 'forwards' });
+          anim.onfinish = () => cleanup(true);
+          anim.oncancel = () => cleanup(false);
+        } else {
+          cleanup(true);
+        }
+
+        return { stop: () => cleanup(false) };
+      }
+
+      return { getEligibleGhostElement, hideTriggerSource, runTriggerGhostAnimation };
+    })();
+
+    /* ==========================================================================
+       [JS 05.6] MODULAR WINDOW MORPH ENGINE (Shared by Modals, Folder & Dropdowns)
+       ========================================================================== */
+    const WindowMorph = (() => {
+      let lastTrigger = null;
+
+      function normalizeTriggerRect(rawRect, pointerX, pointerY) {
+        const maxW = 140;
+        const maxH = 72;
+        const w = Math.max(28, Math.min(rawRect.width, maxW));
+        const h = Math.max(24, Math.min(rawRect.height, maxH));
+        let cx = rawRect.left + rawRect.width / 2;
+        let cy = rawRect.top + rawRect.height / 2;
+        if (rawRect.width > maxW && pointerX > 0) {
+          cx = Math.max(rawRect.left + w / 2, Math.min(rawRect.left + rawRect.width - w / 2, pointerX));
+        }
+        if (rawRect.height > maxH && pointerY > 0) {
+          cy = Math.max(rawRect.top + h / 2, Math.min(rawRect.top + rawRect.height - h / 2, pointerY));
+        }
+        return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+      }
+
+      window.addEventListener('pointerdown', (e) => {
+        const target = e.target instanceof Element ? e.target.closest('button, .btn, .squishable, .modular-list-row, .card--interactive, .app-folder-item, .tablet-nav-item, .mobile-nav-folder, .dg-hold-box, .liquid-dropdown-trigger') : null;
+        if (target && !target.closest('[data-modal-close]')) {
+          const r = target.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            lastTrigger = {
+              rect: normalizeTriggerRect(r, e.clientX, e.clientY),
+              pointerX: e.clientX,
+              pointerY: e.clientY,
+              time: Date.now(),
+              el: target
+            };
+            return;
+          }
+        }
+        if (e.clientX > 0 || e.clientY > 0) {
+          lastTrigger = {
+            rect: { left: e.clientX - 28, top: e.clientY - 20, width: 56, height: 40 },
+            pointerX: e.clientX,
+            pointerY: e.clientY,
+            time: Date.now(),
+            el: null
+          };
+        }
+      }, true);
+
+      function setTriggerFromElement(el) {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          lastTrigger = {
+            rect: r,
+            pointerX: r.left + r.width / 2,
+            pointerY: r.top + r.height / 2,
+            time: Date.now(),
+            el
+          };
+        }
+      }
+
+      function getLastOrigin(maxAgeMs = 1800) {
+        if (lastTrigger && Date.now() - lastTrigger.time <= maxAgeMs) {
+          return { rect: lastTrigger.rect, time: lastTrigger.time, el: lastTrigger.el };
+        }
+        return null;
+      }
+
+      function computePose(el, origin, overrideRect = null) {
+        const rect = el.getBoundingClientRect();
+        const restW = rect.width || 340;
+        const restH = rect.height || 260;
+        const t = overrideRect || (origin ? origin.rect : null);
+        if (!t) return { dx: 0, dy: 18, sx: 0.9, sy: 0.9, restW, restH, hasOrigin: false };
+        const dx = (t.left + t.width / 2) - (rect.left + restW / 2);
+        const dy = (t.top + t.height / 2) - (rect.top + restH / 2);
+        const sx = Math.max(0.16, Math.min(0.86, t.width / restW));
+        const sy = Math.max(0.14, Math.min(0.86, t.height / restH));
+        return { dx, dy, sx, sy, restW, restH, hasOrigin: true };
+      }
+
+      function releaseHandle(handle) {
+        if (!handle) return;
+        if (handle.ghostAnim) { handle.ghostAnim.stop(); handle.ghostAnim = null; }
+        if (handle.releaseHiddenSource) { handle.releaseHiddenSource(); handle.releaseHiddenSource = null; }
+      }
+
+      function animateOpen(el, origin, { zIndex = 1003, allowGhost = true } = {}) {
+        const handle = { ghostAnim: null, releaseHiddenSource: null };
+        if (AppState.performanceMode || typeof el.animate !== 'function') return handle;
+
+        if (!AppState.liquidMorph) {
+          el.animate(
+            [{ transform: 'translate3d(0,12px,0) scale(0.96)', opacity: 0 }, { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 }],
+            { duration: 190, easing: 'cubic-bezier(0.22,1,0.36,1)' }
+          );
+          return handle;
+        }
+
+        const ghostTarget = (allowGhost && origin) ? TriggerMorphGhost.getEligibleGhostElement(origin.el) : null;
+        const pose = computePose(el, origin, ghostTarget ? ghostTarget.rect : null);
+        const hasGhost = Boolean(ghostTarget);
+        const openSX = hasGhost ? Math.max(0.1, Math.min(0.68, pose.sx * 0.86)) : (pose.hasOrigin ? Math.max(0.08, Math.min(0.22, pose.sx * 0.48)) : 0.9);
+        const openSY = hasGhost ? Math.max(0.08, Math.min(0.68, pose.sy * 0.86)) : (pose.hasOrigin ? Math.max(0.08, Math.min(0.22, pose.sy * 0.48)) : 0.9);
+
+        const { keyframes, ghostKeyframes, durationMs } = LiquidSpring.buildOpenKeyframes(
+          pose.dx, pose.dy, openSX, openSY, pose.restW, pose.restH, pose.hasOrigin,
+          hasGhost ? { width: ghostTarget.rect.width, height: ghostTarget.rect.height } : null
+        );
+        el.animate(keyframes, { duration: durationMs, easing: 'linear', fill: 'none' });
+
+        if (ghostTarget && ghostKeyframes) {
+          handle.releaseHiddenSource = TriggerMorphGhost.hideTriggerSource(ghostTarget.el);
+          handle.ghostAnim = TriggerMorphGhost.runTriggerGhostAnimation(
+            ghostTarget.el, ghostTarget.rect, ghostKeyframes, durationMs, zIndex
+          );
+        }
+        return handle;
+      }
+
+      function animateClose(el, origin, { zIndex = 1003, allowGhost = true, handle = null, onFinish = null } = {}) {
+        if (handle && handle.ghostAnim) { handle.ghostAnim.stop(); handle.ghostAnim = null; }
+
+        if (AppState.performanceMode || typeof el.animate !== 'function') {
+          releaseHandle(handle);
+          if (onFinish) onFinish();
+          return;
+        }
+
+        if (!AppState.liquidMorph) {
+          releaseHandle(handle);
+          const anim = el.animate(
+            [{ transform: 'scale(1)', opacity: 1 }, { transform: 'translate3d(0,10px,0) scale(0.96)', opacity: 0 }],
+            { duration: 150, easing: 'ease-out', fill: 'forwards' }
+          );
+          anim.onfinish = () => { if (onFinish) onFinish(); };
+          return;
+        }
+
+        const ghostTarget = (allowGhost && origin) ? TriggerMorphGhost.getEligibleGhostElement(origin.el, { allowSelfHidden: true }) : null;
+        const hasGhost = Boolean(ghostTarget);
+        if (handle) {
+          if (!hasGhost && handle.releaseHiddenSource) {
+            handle.releaseHiddenSource();
+            handle.releaseHiddenSource = null;
+          } else if (hasGhost && !handle.releaseHiddenSource) {
+            handle.releaseHiddenSource = TriggerMorphGhost.hideTriggerSource(ghostTarget.el);
+          }
+        }
+
+        const pose = computePose(el, origin, ghostTarget ? ghostTarget.rect : null);
+        const closeSX = hasGhost ? Math.max(0.1, Math.min(0.68, pose.sx * 0.86)) : (pose.hasOrigin ? Math.max(0.06, Math.min(0.18, pose.sx * 0.42)) : 0.9);
+        const closeSY = hasGhost ? Math.max(0.08, Math.min(0.68, pose.sy * 0.86)) : (pose.hasOrigin ? Math.max(0.06, Math.min(0.18, pose.sy * 0.42)) : 0.9);
+
+        const animData = LiquidSpring.buildCloseKeyframes(
+          pose.dx, pose.dy, closeSX, closeSY, pose.hasOrigin,
+          hasGhost ? { restWidth: pose.restW, restHeight: pose.restH, ghostWidth: ghostTarget.rect.width, ghostHeight: ghostTarget.rect.height } : null
+        );
+        const anim = el.animate(animData.keyframes, { duration: animData.durationMs, easing: 'linear', fill: 'forwards' });
+        if (ghostTarget && animData.ghostKeyframes) {
+          const ghostAnim = TriggerMorphGhost.runTriggerGhostAnimation(
+            ghostTarget.el, ghostTarget.rect, animData.ghostKeyframes, animData.durationMs, zIndex
+          );
+          if (handle) handle.ghostAnim = ghostAnim;
+        }
+        anim.onfinish = () => {
+          releaseHandle(handle);
+          if (onFinish) onFinish();
+        };
+      }
+
+      // Übergeordnetes Fenster schrumpft weich nach hinten weg, wenn ein Submodal darüber öffnet
+      function animateRecede(el, onFinish = null) {
+        if (AppState.performanceMode || typeof el.animate !== 'function') {
+          el.style.opacity = '0';
+          if (onFinish) onFinish();
+          return null;
+        }
+        if (!AppState.liquidMorph) {
+          const anim = el.animate(
+            [{ transform: 'translate3d(0,0,0) scale3d(1,1,1)', opacity: 1 }, { transform: 'translate3d(0,0,0) scale3d(0.94,0.94,1)', opacity: 0 }],
+            { duration: 160, easing: 'ease-out', fill: 'forwards' }
+          );
+          anim.onfinish = () => {
+            el.style.opacity = '0';
+            try { anim.cancel(); } catch (_) {}
+            if (onFinish) onFinish();
+          };
+          return anim;
+        }
+        const { keyframes, durationMs } = LiquidSpring.buildCloseKeyframes(0, 0, 0.08, 0.08, false);
+        const anim = el.animate(keyframes, { duration: Math.max(240, durationMs), easing: 'linear', fill: 'forwards' });
+        anim.onfinish = () => {
+          el.style.opacity = '0';
+          try { anim.cancel(); } catch (_) {}
+          if (onFinish) onFinish();
+        };
+        return anim;
+      }
+
+      // Übergeordnetes Fenster federt wieder nach vorn, wenn das Submodal geschlossen wird
+      function animateRestore(el) {
+        el.style.transform = '';
+        el.style.opacity = '1';
+        if (AppState.performanceMode || typeof el.animate !== 'function') return null;
+        if (!AppState.liquidMorph) {
+          return el.animate(
+            [{ transform: 'translate3d(0,0,0) scale3d(0.94,0.94,1)', opacity: 0 }, { transform: 'translate3d(0,0,0) scale3d(1,1,1)', opacity: 1 }],
+            { duration: 170, easing: 'ease-out', fill: 'none' }
+          );
+        }
+        const { keyframes, durationMs } = LiquidSpring.buildOpenKeyframes(
+          0, 0, 0.12, 0.12, el.offsetWidth || 340, el.offsetHeight || 280, false
+        );
+        return el.animate(keyframes, { duration: durationMs, easing: 'linear', fill: 'none' });
+      }
+
+      return { setTriggerFromElement, getLastOrigin, animateOpen, animateClose, animateRecede, animateRestore, releaseHandle };
+    })();
+
+    /* ==========================================================================
+       [JS 06] MODAL STACK MANAGER (Uses Modular WindowMorph Engine)
+       ========================================================================== */
+    const Modal = (() => {
+      const stack = [];
+      const backdrop = document.getElementById('modal-global-backdrop');
+      const root = document.getElementById('modal-stack-root');
+
+      function syncStackVisibility() {
+        backdrop.classList.toggle('is-active', stack.length > 0);
+        const topEntry = stack.length > 0 ? stack[stack.length - 1] : null;
+        backdrop.classList.toggle('is-blur-window', Boolean(topEntry && topEntry.variant === 'folder'));
+        AppState.isFolderOpen = stack.some((e) => e.variant === 'folder');
+        if (typeof DesktopNav !== 'undefined' && DesktopNav.update) DesktopNav.update();
+        if (typeof MobileNav !== 'undefined' && MobileNav.update) MobileNav.update();
+
+        stack.forEach((entry, idx) => {
+          const isTop = idx === stack.length - 1;
+          const wasTop = entry.wasTop;
+          entry.wasTop = isTop;
+
+          entry.layer.classList.toggle('is-top', isTop);
+          entry.layer.style.zIndex = String(1000 + idx * 2);
+          entry.modal.style.pointerEvents = isTop ? 'auto' : 'none';
+
+          if (wasTop === true && !isTop) {
+            // Submodal öffnet sich darüber -> übergeordnetes Fenster schrumpft weich nach hinten weg
+            if (entry.stackAnim) { try { entry.stackAnim.cancel(); } catch (_) {} }
+            entry.stackAnim = WindowMorph.animateRecede(entry.modal);
+          } else if (wasTop === false && isTop) {
+            // Submodal wurde geschlossen -> übergeordnetes Fenster federt wieder nach vorn
+            if (entry.stackAnim) { try { entry.stackAnim.cancel(); } catch (_) {} }
+            entry.stackAnim = WindowMorph.animateRestore(entry.modal);
+          } else if (wasTop === undefined) {
+            entry.modal.style.opacity = isTop ? '1' : '0';
+          }
+
+          const closeBtn = entry.modal.querySelector('[data-modal-close]');
+          if (closeBtn) {
+            closeBtn.innerHTML = idx > 0 ? Icons.svg('back', 24, 2.5) : Icons.svg('close', 24, 2.5);
+            closeBtn.setAttribute('aria-label', idx > 0 ? 'Zurück zum übergeordneten Fenster' : 'Fenster schließen');
+          }
+        });
+      }
+
+      function open({ title = '', subtitle = '', size = 'sm', variant = 'default', body = '', isDirty = false, onMount = null, onClose = null }) {
+        const origin = WindowMorph.getLastOrigin(1800);
+        const layer = document.createElement('div');
+        layer.className = 'modal-layer is-top';
+
+        if (variant === 'folder') {
+          layer.innerHTML = `
+            <div class="modal modal--folder" role="dialog" aria-modal="true" aria-label="${title || 'Alle Bereiche'}">
+              <div class="modal-scroll-shell" style="padding:0;">
+                <div class="app-folder-fullscreen-inner">${body}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          layer.innerHTML = `
+            <div class="modal modal--${size} with-noise" role="dialog" aria-modal="true">
+              <div class="modal-scroll-shell">
+                <div class="modal-header-pinned">
+                  <button class="modal-close-btn" data-modal-close="true">${stack.length > 0 ? Icons.svg('back', 24, 2.5) : Icons.svg('close', 24, 2.5)}</button>
+                  <div class="modal-header">
+                    <h3 class="modal-title">${title}</h3>
+                    ${subtitle ? `<p class="modal-subtitle">${subtitle}</p>` : ''}
+                  </div>
+                </div>
+                <div class="modal-body-scroll">
+                  <div class="modal-body-content">${body}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const modalEl = layer.querySelector('.modal');
+        const bodyScroll = layer.querySelector('.modal-body-scroll');
+        if (bodyScroll) {
+          const syncScrollMask = () => {
+            bodyScroll.classList.toggle('is-scrolled', bodyScroll.scrollTop > 2);
+          };
+          bodyScroll.addEventListener('scroll', syncScrollMask, { passive: true });
+          requestAnimationFrame(syncScrollMask);
+        }
+        const entry = { layer, modal: modalEl, origin, variant, isDirty, closeAttempted: false, onClose, morphHandle: null };
+        stack.push(entry);
+        root.appendChild(layer);
+        syncStackVisibility();
+
+        const closeBtn = layer.querySelector('[data-modal-close]');
+        if (closeBtn) closeBtn.addEventListener('click', () => attemptCloseTop());
+        layer.addEventListener('click', (e) => {
+          if (e.target === layer) closeAll();
+          else if (variant === 'folder' && !e.target.closest('.app-folder-item')) closeAll();
+        });
+
+        UI.initAccordions(modalEl);
+        if (onMount) onMount(modalEl, entry);
+
+        const zIdx = parseInt(layer.style.zIndex || '1000', 10) + 3;
+        entry.morphHandle = WindowMorph.animateOpen(modalEl, origin, { zIndex: zIdx, allowGhost: true });
+        return entry;
+      }
+
+      function triggerShake(entry) {
+        if (!AppState.performanceMode && typeof entry.modal.animate === 'function') {
+          entry.modal.animate([
+            { transform: 'translate3d(0,0,0)' },
+            { transform: 'translate3d(-7px,0,0)' },
+            { transform: 'translate3d(7px,0,0)' },
+            { transform: 'translate3d(-5px,0,0)' },
+            { transform: 'translate3d(5px,0,0)' },
+            { transform: 'translate3d(0,0,0)' }
+          ], { duration: 400, easing: 'ease-out' });
+        }
+        if (navigator.vibrate) { try { navigator.vibrate([35, 50, 35]); } catch (_) {} }
+      }
+
+      function attemptCloseTop() {
+        if (stack.length === 0) return;
+        const entry = stack[stack.length - 1];
+        if (entry.isDirty && !entry.closeAttempted) {
+          entry.closeAttempted = true;
+          triggerShake(entry);
+          return;
+        }
+        closeTopDirect();
+      }
+
+      function closeTopDirect() {
+        if (stack.length === 0) return;
+        const entry = stack.pop();
+        if (entry.onClose) entry.onClose();
+        syncStackVisibility();
+
+        const zIdx = parseInt(entry.layer.style.zIndex || '1000', 10) + 3;
+        WindowMorph.animateClose(entry.modal, entry.origin, {
+          zIndex: zIdx,
+          allowGhost: true,
+          handle: entry.morphHandle,
+          onFinish: () => entry.layer.remove()
+        });
+      }
+
+      function closeAll() {
+        if (stack.length === 0) return;
+        const top = stack[stack.length - 1];
+        if (top.isDirty && !top.closeAttempted) {
+          top.closeAttempted = true;
+          triggerShake(top);
+          return;
+        }
+        while (stack.length > 1) {
+          const lower = stack.shift();
+          WindowMorph.releaseHandle(lower.morphHandle);
+          if (lower.onClose) lower.onClose();
+          lower.layer.remove();
+        }
+        closeTopDirect();
+      }
+
+      backdrop.addEventListener('click', () => closeAll());
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (AppState.isSearchOpen) SearchOverlay.close();
+          else if (stack.length > 0) attemptCloseTop();
+        }
+      });
+
+      return { open, attemptCloseTop, closeTopDirect, closeAll, setTriggerFromElement: WindowMorph.setTriggerFromElement };
+    })();
+
+    /* ==========================================================================
+       [JS 07] NAVIGATION ITEMS, RESPONSIVE NAVBARS, APP FOLDER & SEARCH
+       ========================================================================== */
+    const NAV_ITEMS = [
+      { id: 'overview', label: 'Übersicht', icon: 'home', color: '#3A82F7' },
+      { id: 'layout', label: 'Geometrie', icon: 'grid', color: '#34C759' },
+      { id: 'tokens', label: 'Farben & Typo', icon: 'palette', color: '#AF52DE' },
+      { id: 'components', label: 'Komponenten', icon: 'sliders', color: '#FF5A00' },
+      { id: 'modals', label: 'Fenster & Gesten', icon: 'window', color: '#30B0C7' }
+    ];
+
+    const SEARCH_INDEX = [
+      { title: 'Zweistufiges Rand-System (14px / 28px / 21px)', category: 'Geometrie', page: 'layout', keywords: 'margin padding kachel text button zone 14 28 21' },
+      { title: 'Konzentrische Radien-Formel', category: 'Geometrie', page: 'layout', keywords: 'border-radius 28 24 16 14 12 pill kreis konzentrisch' },
+      { title: 'Freistehende Icon-Buttons (ohne Kachel-Hintergrund)', category: 'Geometrie', page: 'layout', keywords: 'icon symbol button transparent keine kachel einstellungen close back' },
+      { title: 'Card, CardSection, StatCard & InfoRow', category: 'Geometrie', page: 'layout', keywords: 'karte kachel kpi header footer slot' },
+      { title: '5-Stufen Typografie-Skala', category: 'Farben & Typo', page: 'tokens', keywords: 'font-size display 26 title 18 body 14 meta 13 caption 12' },
+      { title: 'Liquid Glass (.glass-rim) & Blur-Regeln', category: 'Farben & Typo', page: 'tokens', keywords: 'blur backdrop-filter glassmorphismus noise will-change' },
+      { title: 'Farb-Tokens & Akzentfarbe (ColorWheelPicker)', category: 'Farben & Typo', page: 'tokens', keywords: 'dark light theme color accent-blue bg-color card-bg picker farbrad verlauf' },
+      { title: 'Modulare Listen (ModularList, Group & Accordion)', category: 'Komponenten', page: 'components', keywords: 'liste kachellos group gruppe item chevron navigable accordion' },
+      { title: 'Liquid-Glass Dropliste (LiquidDropdown)', category: 'Komponenten', page: 'components', keywords: 'dropliste dropdown select auswahl liquid glass menü' },
+      { title: 'Buttons, Varianten & Dirty-State Opacity', category: 'Komponenten', page: 'components', keywords: 'primary secondary danger ghost pill sm md loading disabled' },
+      { title: 'BouncyTabs & Toggle', category: 'Komponenten', page: 'components', keywords: 'tabs bouncy drag switch input android autofill search' },
+      { title: 'Modal-Größen (sm, md, lg, xl)', category: 'Fenster & Gesten', page: 'modals', keywords: 'modal dialog 340 500 680 850 größe' },
+      { title: 'Submodal-Stack & Zurück-Pfeil (<)', category: 'Fenster & Gesten', page: 'modals', keywords: 'submodal stack zurück close x backdrop' },
+      { title: 'Vollbild-Warnungen (Countdown-Sperre)', category: 'Fenster & Gesten', page: 'modals', keywords: 'warnung vollbild fullscreen performance countdown sperre' },
+      { title: 'Liquid Gooey FAB-Menü & Einstellungen-Modal', category: 'Fenster & Gesten', page: 'modals', keywords: 'fab floating action button gooey metaball einstellungen settings zoom vollbild' },
+      { title: 'Squish-Feedback, Long-Press & Performance-Modus', category: 'Fenster & Gesten', page: 'modals', keywords: 'squishable no-squish scale 0.96 longpress performance' }
+    ];
+
+    const DesktopNav = (() => {
+      const navEl = document.getElementById('tablet-header-nav');
+      let pillEl, activeLayerEl;
+      let currentPill = { left: 4, top: 4, width: 40, height: 40 };
+      let isDragging = false;
+      let suppressClickUntil = 0;
+      let dragState = { pointerId: null, startX: 0, startY: 0, grabOffset: 0, dragLeft: null, holdTimer: null, hoveredId: null };
+
+      function getItems() {
+        const navRect = navEl.getBoundingClientRect();
+        return Array.from(navEl.querySelectorAll('button[data-nav-id]')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            id: el.dataset.navId,
+            el,
+            left: r.left - navRect.left,
+            top: r.top - navRect.top,
+            width: r.width,
+            height: r.height,
+            screenCenterX: r.left + r.width / 2
+          };
+        });
+      }
+
+      function applyPillGeometry(left, top, width, height, dragging = false, instant = false) {
+        const navRect = navEl.getBoundingClientRect();
+        const right = Math.max(0, navRect.width - (left + width));
+        const bottom = Math.max(0, navRect.height - (top + height));
+        pillEl.classList.toggle('is-dragging', dragging);
+        activeLayerEl.classList.toggle('is-dragging', dragging);
+
+        if (instant) { pillEl.style.transition = 'none'; activeLayerEl.style.transition = 'none'; }
+        pillEl.style.width = `${width}px`;
+        pillEl.style.height = `${height}px`;
+        pillEl.style.transform = `translate3d(${left}px, ${top}px, 0) scale(${dragging ? 1.08 : 1})`;
+        const clip = `inset(${top}px ${right}px ${bottom}px ${left}px round 12px)`;
+        activeLayerEl.style.clipPath = clip;
+        activeLayerEl.style.webkitClipPath = clip;
+        if (instant) {
+          pillEl.offsetHeight;
+          pillEl.style.transition = '';
+          activeLayerEl.style.transition = '';
+        }
+      }
+
+      function render() {
+        const itemsHtml = NAV_ITEMS.map((item) => `
+          <button class="tablet-nav-item" data-nav-id="${item.id}" title="${item.label}" aria-label="${item.label}">
+            ${Icons.svg(item.icon, 24, 2)}
+          </button>
+        `).join('') + `
+          <button class="tablet-nav-item" data-nav-id="__folder__" title="Alle Bereiche" aria-label="Alle Bereiche">
+            ${Icons.svg('folder', 24, 2)}
+          </button>
+        `;
+
+        const activeItemsHtml = NAV_ITEMS.map((item) => `
+          <div class="tablet-nav-item" style="color:${item.color};">
+            ${Icons.svg(item.icon, 24, 2.2)}
+          </div>
+        `).join('') + `
+          <div class="tablet-nav-item" style="color:var(--text-main);">
+            ${Icons.svg('folder', 24, 2.2)}
+          </div>
+        `;
+
+        navEl.innerHTML = `${itemsHtml}<div class="tablet-nav-pill"></div><div class="tablet-nav-active-layer">${activeItemsHtml}</div>`;
+        pillEl = navEl.querySelector('.tablet-nav-pill');
+        activeLayerEl = navEl.querySelector('.tablet-nav-active-layer');
+
+        navEl.querySelectorAll('button[data-nav-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (Date.now() < suppressClickUntil) return;
+            const id = btn.dataset.navId;
+            if (id === '__folder__') {
+              Modal.setTriggerFromElement(btn);
+              AppFolder.open();
+            } else {
+              Router.navigate(id);
+            }
+          });
+        });
+
+        navEl.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const navRect = navEl.getBoundingClientRect();
+          const pillCenterScreen = navRect.left + currentPill.left + currentPill.width / 2;
+          const rawOffset = e.clientX - pillCenterScreen;
+          dragState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            grabOffset: Math.abs(rawOffset) < 28 ? rawOffset : 0,
+            dragLeft: null,
+            holdTimer: null,
+            hoveredId: AppState.isFolderOpen ? '__folder__' : AppState.currentPage
+          };
+          isDragging = false;
+          if (e.pointerType !== 'mouse') {
+            dragState.holdTimer = setTimeout(() => {
+              isDragging = true;
+              dragState.dragLeft = currentPill.left;
+              applyPillGeometry(currentPill.left, currentPill.top, currentPill.width, currentPill.height, true);
+              if (navigator.vibrate) { try { navigator.vibrate(15); } catch (_) {} }
+            }, 300);
+          }
+        });
+
+        navEl.addEventListener('pointermove', (e) => {
+          if (dragState.pointerId !== e.pointerId) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          if (!isDragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            if (dragState.holdTimer) clearTimeout(dragState.holdTimer);
+            if (Math.abs(dx) >= Math.abs(dy)) {
+              isDragging = true;
+              try { navEl.setPointerCapture(e.pointerId); } catch (_) {}
+            } else {
+              dragState.pointerId = null;
+              return;
+            }
+          }
+          if (!isDragging) return;
+          const items = getItems();
+          if (items.length === 0) return;
+          const navRect = navEl.getBoundingClientRect();
+          const minLeft = items[0].left;
+          const maxLeft = items[items.length - 1].left;
+          const targetLeft = (e.clientX - navRect.left) - currentPill.width / 2 - dragState.grabOffset;
+          const clamped = Math.max(minLeft - 2, Math.min(maxLeft + 2, targetLeft));
+          dragState.dragLeft = clamped;
+          applyPillGeometry(clamped, currentPill.top, currentPill.width, currentPill.height, true);
+
+          const tileCenterX = navRect.left + clamped + currentPill.width / 2;
+          let closest = items[0], minDiff = Math.abs(items[0].screenCenterX - tileCenterX);
+          for (let i = 1; i < items.length; i++) {
+            const diff = Math.abs(items[i].screenCenterX - tileCenterX);
+            if (diff < minDiff) { minDiff = diff; closest = items[i]; }
+          }
+          if (dragState.hoveredId !== closest.id) {
+            dragState.hoveredId = closest.id;
+            if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
+          }
+        });
+
+        const finishDrag = (e, cancelled = false) => {
+          if (dragState.holdTimer) clearTimeout(dragState.holdTimer);
+          if (dragState.pointerId !== e.pointerId) return;
+          try { if (navEl.hasPointerCapture(e.pointerId)) navEl.releasePointerCapture(e.pointerId); } catch (_) {}
+          const wasDragging = isDragging && dragState.dragLeft !== null;
+          const finalLeft = dragState.dragLeft;
+          isDragging = false;
+          dragState.pointerId = null;
+          dragState.dragLeft = null;
+
+          if (wasDragging && !cancelled) {
+            suppressClickUntil = Date.now() + 80;
+            const items = getItems();
+            const navRect = navEl.getBoundingClientRect();
+            const tileCenterX = navRect.left + finalLeft + currentPill.width / 2;
+            let closest = items[0], minDiff = items[0] ? Math.abs(items[0].screenCenterX - tileCenterX) : 0;
+            for (let i = 1; i < items.length; i++) {
+              const diff = Math.abs(items[i].screenCenterX - tileCenterX);
+              if (diff < minDiff) { minDiff = diff; closest = items[i]; }
+            }
+            if (closest) {
+              currentPill = { left: closest.left, top: closest.top, width: closest.width, height: closest.height };
+              applyPillGeometry(closest.left, closest.top, closest.width, closest.height, false);
+              if (closest.id === '__folder__') {
+                Modal.setTriggerFromElement(closest.el);
+                AppFolder.open();
+              } else {
+                Router.navigate(closest.id);
+              }
+              return;
+            }
+          }
+          update();
+        };
+
+        navEl.addEventListener('pointerup', (e) => finishDrag(e, false));
+        navEl.addEventListener('pointercancel', (e) => finishDrag(e, true));
+      }
+
+      function update(instant = false) {
+        if (isDragging || !pillEl || navEl.offsetWidth === 0) return;
+        const activeId = AppState.isFolderOpen ? '__folder__' : AppState.currentPage;
+        const btn = navEl.querySelector(`button[data-nav-id="${activeId}"]`);
+        if (!btn) return;
+        const navRect = navEl.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        currentPill = {
+          left: btnRect.left - navRect.left,
+          top: btnRect.top - navRect.top,
+          width: btnRect.width,
+          height: btnRect.height
+        };
+        applyPillGeometry(currentPill.left, currentPill.top, currentPill.width, currentPill.height, false, instant);
+      }
+
+      return { render, update };
+    })();
+
+    const MobileNav = (() => {
+      const pillContainer = document.getElementById('mobile-nav-pill');
+      const pillBg = pillContainer.querySelector('.mobile-nav-pill-bg');
+      const trackEl = document.getElementById('mobile-nav-track');
+      const folderBtn = document.getElementById('mobile-folder-btn');
+      let tileEl, activeLayerEl;
+      let isDragging = false;
+      let suppressClickUntil = 0;
+      let currentLeft = 0;
+      let dragOver = 0;
+      let elasticAnims = [];
+      let prevAnimLeft = null;
+      let skipNextTapElastic = false;
+      let dragState = { pointerId: null, startX: 0, startY: 0, grabOffset: 0, dragLeft: null, holdTimer: null, hoveredId: null };
+
+      function solveBezierYAtX(targetX) {
+        if (targetX <= 0) return 0;
+        if (targetX >= 1) return 1;
+        let t = targetX;
+        for (let k = 0; k < 5; k++) {
+          const u = 1 - t;
+          const x = 3 * u * u * t * 0.34 + 3 * u * t * t * 0.64 + t * t * t;
+          const dx = 3 * u * u * 0.34 + 6 * u * t * (0.64 - 0.34) + 3 * t * t * (1 - 0.64);
+          if (Math.abs(dx) < 1e-5) break;
+          t = Math.max(0, Math.min(1, t - (x - targetX) / dx));
+        }
+        const u = 1 - t;
+        return 3 * u * u * t * 1.45 + 3 * u * t * t * 1.0 + t * t * t;
+      }
+
+      function runTapOvershoot(fromLeft, toLeft) {
+        if (AppState.performanceMode || typeof pillBg.animate !== 'function' || NAV_ITEMS.length < 2) return;
+        const minEdgeLeft = 0;
+        const maxEdgeLeft = (NAV_ITEMS.length - 1) * 44;
+        const pillW = pillBg.offsetWidth || 220;
+        const delta = toLeft - fromLeft;
+        const steps = 28;
+        const bgFrames = [];
+        const folderFrames = [];
+        let hasOvershoot = false;
+
+        for (let i = 0; i <= steps; i++) {
+          const f = i / steps;
+          const p = i === steps ? 1 : solveBezierYAtX(f);
+          const tileLeft = fromLeft + delta * p;
+          let rawOver = 0;
+          if (tileLeft < minEdgeLeft - 0.2) rawOver = tileLeft - minEdgeLeft;
+          else if (tileLeft > maxEdgeLeft + 0.2) rawOver = tileLeft - maxEdgeLeft;
+          if (Math.abs(rawOver) > 0.2) hasOvershoot = true;
+          const absRaw = Math.abs(rawOver);
+          const overPx = absRaw > 0.2 ? Math.sign(rawOver) * Math.min(12, absRaw) : 0;
+          const absOver = Math.abs(overPx);
+          const syDrop = Math.min(0.035, (absOver / pillW) * 0.35);
+          bgFrames.push({
+            transform: `translate3d(${(overPx * 0.5).toFixed(2)}px, 0, 0) scale3d(${(1 + absOver / pillW).toFixed(4)}, ${(1 - syDrop).toFixed(4)}, 1)`
+          });
+          const fTx = overPx > 0 ? overPx * 1.05 : 0;
+          const fScale = overPx > 0 ? Math.max(0.955, 1 - (absOver / 24) * 0.035) : 1;
+          folderFrames.push({
+            transform: `translate3d(${fTx.toFixed(2)}px, 0, 0) scale(${fScale.toFixed(4)})`
+          });
+        }
+
+        if (!hasOvershoot) return;
+        elasticAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+        const opts = { duration: 420, easing: 'linear', fill: 'none' };
+        const created = [pillBg.animate(bgFrames, opts)];
+        if (typeof folderBtn.animate === 'function') {
+          created.push(folderBtn.animate(folderFrames, opts));
+        }
+        elasticAnims = created;
+      }
+
+      function applyTileGeometry(left, dragging = false, instant = false) {
+        const totalW = NAV_ITEMS.length * 38 + (NAV_ITEMS.length - 1) * 6;
+        const scale = dragging ? 1.08 : 1;
+        const tileW = 38;
+        const scaledW = tileW * scale;
+        const clipLeft = left - (scaledW - tileW) / 2;
+        const right = Math.max(0, totalW - (clipLeft + scaledW));
+        tileEl.classList.toggle('is-dragging', dragging);
+        activeLayerEl.classList.toggle('is-dragging', dragging);
+        if (instant) { tileEl.style.transition = 'none'; activeLayerEl.style.transition = 'none'; }
+        tileEl.style.transform = `translate3d(${left}px, 0, 0) scale(${scale})`;
+        const clip = `inset(0px ${right}px 0px ${Math.max(0, clipLeft)}px round 999px)`;
+        activeLayerEl.style.clipPath = clip;
+        activeLayerEl.style.webkitClipPath = clip;
+        if (instant) {
+          tileEl.offsetHeight;
+          tileEl.style.transition = '';
+          activeLayerEl.style.transition = '';
+        }
+      }
+
+      function applyEdgeStretch(overPx) {
+        dragOver = overPx;
+        if (AppState.performanceMode || Math.abs(overPx) <= 0.05) {
+          pillBg.style.transform = '';
+          folderBtn.style.transform = '';
+          return;
+        }
+        const pillW = pillBg.offsetWidth || 220;
+        const absOver = Math.abs(overPx);
+        const sx = 1 + absOver / pillW;
+        const sy = 1 - Math.min(0.035, (absOver / pillW) * 0.35);
+        pillBg.style.transform = `translate3d(${(overPx * 0.5).toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
+        if (overPx > 0.05) {
+          const fTx = overPx * 1.05;
+          const fScale = Math.max(0.955, 1 - (absOver / 24) * 0.035);
+          folderBtn.style.transform = `translate3d(${fTx.toFixed(2)}px, 0, 0) scale(${fScale.toFixed(4)})`;
+        } else {
+          folderBtn.style.transform = '';
+        }
+      }
+
+      function releaseEdgeStretch() {
+        const startOver = dragOver;
+        dragOver = 0;
+        const currentBgTransform = pillBg.style.transform;
+        const currentFolderTransform = folderBtn.style.transform;
+        pillBg.style.transform = '';
+        folderBtn.style.transform = '';
+        if (AppState.performanceMode || Math.abs(startOver) <= 0.4 || typeof pillBg.animate !== 'function') return;
+        elasticAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+        const opts = { duration: 300, easing: 'cubic-bezier(0.22, 1.32, 0.36, 1)', fill: 'none' };
+        const created = [];
+        if (currentBgTransform) {
+          created.push(pillBg.animate([
+            { transform: currentBgTransform },
+            { transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)' }
+          ], opts));
+        }
+        if (currentFolderTransform) {
+          created.push(folderBtn.animate([
+            { transform: currentFolderTransform },
+            { transform: 'translate3d(0, 0, 0) scale(1)' }
+          ], opts));
+        }
+        elasticAnims = created;
+      }
+
+      function render() {
+        const baseBtns = NAV_ITEMS.map((item) => `
+          <button class="mobile-nav-pill-item" data-nav-id="${item.id}" aria-label="${item.label}">
+            ${Icons.svg(item.icon, 20, 2)}
+          </button>
+        `).join('');
+        const activeIcons = NAV_ITEMS.map((item) => `
+          <div class="mobile-nav-pill-item" style="color:${item.color};">
+            ${Icons.svg(item.icon, 20, 2.3)}
+          </div>
+        `).join('');
+
+        trackEl.innerHTML = `${baseBtns}<div class="mobile-nav-selection-tile"></div><div class="mobile-nav-pill-active-layer">${activeIcons}</div>`;
+        tileEl = trackEl.querySelector('.mobile-nav-selection-tile');
+        activeLayerEl = trackEl.querySelector('.mobile-nav-pill-active-layer');
+        document.getElementById('mobile-folder-icon').innerHTML = Icons.svg('folder', 20, 2);
+
+        trackEl.querySelectorAll('button[data-nav-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (Date.now() < suppressClickUntil) return;
+            Router.navigate(btn.dataset.navId);
+          });
+        });
+        folderBtn.addEventListener('click', () => {
+          Modal.setTriggerFromElement(folderBtn);
+          AppFolder.open();
+        });
+
+        pillContainer.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const trackRect = trackEl.getBoundingClientRect();
+          const tileCenter = trackRect.left + currentLeft + 19;
+          const rawOffset = e.clientX - tileCenter;
+          dragState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            grabOffset: Math.abs(rawOffset) < 26 ? rawOffset : 0,
+            dragLeft: null,
+            holdTimer: null,
+            hoveredId: AppState.currentPage
+          };
+          isDragging = false;
+          if (e.pointerType !== 'mouse') {
+            dragState.holdTimer = setTimeout(() => {
+              isDragging = true;
+              dragState.dragLeft = currentLeft;
+              applyTileGeometry(currentLeft, true);
+              if (navigator.vibrate) { try { navigator.vibrate(15); } catch (_) {} }
+            }, 280);
+          }
+        });
+
+        pillContainer.addEventListener('pointermove', (e) => {
+          if (dragState.pointerId !== e.pointerId) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          if (!isDragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            if (dragState.holdTimer) clearTimeout(dragState.holdTimer);
+            if (Math.abs(dx) >= Math.abs(dy)) {
+              isDragging = true;
+              try { pillContainer.setPointerCapture(e.pointerId); } catch (_) {}
+            } else {
+              dragState.pointerId = null;
+              return;
+            }
+          }
+          if (!isDragging) return;
+          const trackRect = trackEl.getBoundingClientRect();
+          const maxLeft = (NAV_ITEMS.length - 1) * 44;
+          const rawLeft = (e.clientX - trackRect.left) - 19 - dragState.grabOffset;
+          const maxOver = 12;
+          let draggedLeft = rawLeft;
+          let over = 0;
+          if (rawLeft < 0) {
+            const rawOver = -rawLeft;
+            const elastic = maxOver * (1 - Math.exp(-rawOver / 36));
+            draggedLeft = -elastic;
+            over = -elastic;
+          } else if (rawLeft > maxLeft) {
+            const rawOver = rawLeft - maxLeft;
+            const elastic = maxOver * (1 - Math.exp(-rawOver / 36));
+            draggedLeft = maxLeft + elastic;
+            over = elastic;
+          }
+          applyEdgeStretch(over);
+          dragState.dragLeft = draggedLeft;
+          applyTileGeometry(draggedLeft, true);
+
+          const idx = Math.max(0, Math.min(NAV_ITEMS.length - 1, Math.round(draggedLeft / 44)));
+          const id = NAV_ITEMS[idx].id;
+          if (dragState.hoveredId !== id) {
+            dragState.hoveredId = id;
+            if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
+          }
+        });
+
+        const finishDrag = (e, cancelled = false) => {
+          if (dragState.holdTimer) clearTimeout(dragState.holdTimer);
+          if (dragState.pointerId !== e.pointerId) return;
+          try { if (pillContainer.hasPointerCapture(e.pointerId)) pillContainer.releasePointerCapture(e.pointerId); } catch (_) {}
+          releaseEdgeStretch();
+          const wasDragging = isDragging && dragState.dragLeft !== null;
+          const finalLeft = dragState.dragLeft;
+          isDragging = false;
+          dragState.pointerId = null;
+          dragState.dragLeft = null;
+
+          if (wasDragging && !cancelled) {
+            suppressClickUntil = Date.now() + 80;
+            const idx = Math.max(0, Math.min(NAV_ITEMS.length - 1, Math.round(finalLeft / 44)));
+            currentLeft = idx * 44;
+            prevAnimLeft = currentLeft;
+            skipNextTapElastic = true;
+            applyTileGeometry(currentLeft, false);
+            Router.navigate(NAV_ITEMS[idx].id);
+            return;
+          }
+          update();
+        };
+
+        pillContainer.addEventListener('pointerup', (e) => finishDrag(e, false));
+        pillContainer.addEventListener('pointercancel', (e) => finishDrag(e, true));
+      }
+
+      function update(instant = false) {
+        folderBtn.classList.toggle('active', AppState.isFolderOpen);
+        if (isDragging || !tileEl || trackEl.offsetWidth === 0) return;
+        const idx = NAV_ITEMS.findIndex((i) => i.id === AppState.currentPage);
+        if (idx === -1 || AppState.isFolderOpen) {
+          tileEl.style.opacity = '0';
+          activeLayerEl.style.opacity = '0';
+          return;
+        }
+        tileEl.style.opacity = '1';
+        activeLayerEl.style.opacity = '1';
+        const newLeft = idx * 44;
+        const fromLeft = prevAnimLeft;
+        prevAnimLeft = newLeft;
+        currentLeft = newLeft;
+        applyTileGeometry(currentLeft, false, instant);
+        if (!instant && !skipNextTapElastic && fromLeft !== null && Math.abs(newLeft - fromLeft) >= 1) {
+          runTapOvershoot(fromLeft, newLeft);
+        }
+        skipNextTapElastic = false;
+      }
+
+      return { render, update };
+    })();
+
+    const AppFolder = (() => {
+      function buildBody() {
+        const navTiles = NAV_ITEMS.map((item) => `
+          <button class="app-folder-item" data-folder-nav="${item.id}">
+            <span class="app-folder-icon" style="background: linear-gradient(145deg, ${item.color}, color-mix(in srgb, ${item.color} 72%, #000));">
+              ${Icons.svg(item.icon, 24, 2)}
+            </span>
+            <span class="app-folder-label">${item.label}</span>
+          </button>
+        `).join('');
+
+        const toolTiles = [
+          { id: 'settings', label: 'Einstellungen', icon: 'settings', color: '#636366' },
+          { id: 'search', label: 'Suche', icon: 'search', color: '#3A82F7' },
+          { id: 'theme', label: 'Hell / Dunkel', icon: 'sun', color: '#FF9500' },
+          { id: 'modal-demo', label: 'Submodal', icon: 'layers', color: '#AF52DE' },
+          { id: 'toast-demo', label: 'Toast-Test', icon: 'bell', color: '#FF5A00' }
+        ].map((t) => `
+          <button class="app-folder-item" data-folder-tool="${t.id}">
+            <span class="app-folder-icon" style="background: linear-gradient(145deg, ${t.color}, color-mix(in srgb, ${t.color} 72%, #000));">
+              ${Icons.svg(t.icon, 24, 2)}
+            </span>
+            <span class="app-folder-label">${t.label}</span>
+          </button>
+        `).join('');
+
+        return `
+          <div>
+            <div class="app-folder-group-title">Design Guide Bereiche</div>
+            <div class="app-folder-grid">${navTiles}</div>
+          </div>
+          <div>
+            <div class="app-folder-group-title">Schnellaktionen &amp; Demos</div>
+            <div class="app-folder-grid">${toolTiles}</div>
+          </div>
+        `;
+      }
+
+      function open() {
+        if (AppState.isFolderOpen) return;
+        Modal.open({
+          title: 'Alle Bereiche',
+          variant: 'folder',
+          body: buildBody(),
+          onMount(modalEl) {
+            modalEl.querySelectorAll('[data-folder-nav]').forEach((btn) => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                Modal.closeAll();
+                Router.navigate(btn.dataset.folderNav);
+              });
+            });
+            modalEl.querySelectorAll('[data-folder-tool]').forEach((btn) => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const tool = btn.dataset.folderTool;
+                if (tool === 'settings') {
+                  // Einstellungen öffnet im selben Modal-Stack -> Zurück-Pfeil (<) kehrt zum Ordner zurück!
+                  SettingsModal.open();
+                  return;
+                }
+                if (tool === 'modal-demo') {
+                  // Submodal öffnet direkt im selben Modal-Stack -> Zurück-Pfeil (<) kehrt zum Ordner zurück!
+                  DemoModals.openStackParent();
+                  return;
+                }
+                Modal.closeAll();
+                if (tool === 'search') SearchOverlay.open();
+                else if (tool === 'theme') {
+                  AppState.setTheme(AppState.theme === 'dark' ? 'light' : 'dark');
+                } else if (tool === 'toast-demo') {
+                  Toast.show('Liquid-Drop Toast-Benachrichtigung');
+                }
+              });
+            });
+          }
+        });
+      }
+
+      return { open };
+    })();
+
+    const SearchOverlay = (() => {
+      const backdrop = document.getElementById('search-backdrop');
+      const container = document.getElementById('search-container');
+      const input = document.getElementById('search-overlay-input');
+      const resultsEl = document.getElementById('search-results');
+
+      function init() {
+        document.getElementById('search-pill-icon').innerHTML = Icons.svg('search', 18, 2.2);
+        const closeBtn = document.getElementById('search-close-btn');
+        closeBtn.innerHTML = Icons.svg('close', 20, 2.4);
+        closeBtn.addEventListener('click', close);
+        backdrop.addEventListener('click', close);
+        container.addEventListener('click', (e) => { if (e.target === container) close(); });
+        input.addEventListener('input', () => renderResults(input.value));
+      }
+
+      function renderResults(query) {
+        const q = query.trim().toLowerCase();
+        const matches = q
+          ? SEARCH_INDEX.filter((item) =>
+              item.title.toLowerCase().includes(q) ||
+              item.category.toLowerCase().includes(q) ||
+              item.keywords.includes(q)
+            )
+          : SEARCH_INDEX;
+
+        if (matches.length === 0) {
+          resultsEl.innerHTML = `<div class="card no-squish"><p class="empty-state-text">Keine passende Design-Regel gefunden.</p></div>`;
+          return;
+        }
+
+        const itemsHtml = matches.map((m) =>
+          UI.modularListItem({
+            title: m.title,
+            subtitle: `Bereich: ${m.category}`,
+            navigable: true,
+            attrs: `data-search-jump="${m.page}"`
+          })
+        ).join('');
+
+        resultsEl.innerHTML = `<div class="card no-squish" style="padding:8px 0;">${itemsHtml}</div>`;
+        resultsEl.querySelectorAll('[data-search-jump]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const page = el.dataset.searchJump;
+            close();
+            Router.navigate(page);
+          });
+        });
+      }
+
+      function open() {
+        AppState.isSearchOpen = true;
+        backdrop.classList.add('is-open');
+        container.classList.add('is-open');
+        input.value = '';
+        renderResults('');
+        setTimeout(() => input.focus(), 60);
+      }
+
+      function close() {
+        AppState.isSearchOpen = false;
+        backdrop.classList.remove('is-open');
+        container.classList.remove('is-open');
+      }
+
+      return { init, open, close };
+    })();
+
+    /* ==========================================================================
+       [JS 08] INTERACTIVE DEMO MODALS (Showcasing Sizes, Stack & Dirty-State)
+       ========================================================================== */
+    const DemoModals = (() => {
+      function openSizeDemo(size) {
+        const meta = {
+          sm: { px: '340px', use: 'Bestätigungen, kleine Picker, kompakte Formulare, Schnellaktionen & Sortierdialoge.' },
+          md: { px: '500px', use: 'Umfassendere Formulare, Einstellungen, Profil- oder Detail-Dialoge.' },
+          lg: { px: '680px', use: 'Übersichten, Ordner-Strukturen, Verwaltungslisten mit mehreren Spalten.' },
+          xl: { px: '850px', use: 'Dashboards, Tabellen, Statistiken, Logs oder komplexe Split-Ansichten.' }
+        }[size];
+
+        Modal.open({
+          title: `Modal-Größe „${size}“`,
+          size,
+          body: `
+            <div>
+              ${UI.cardSection({
+                title: 'Einsatzbereich',
+                surface: true,
+                content: `
+                  <p class="dg-prose">${meta.use}</p>
+                  ${UI.infoRow({ label: 'Standard-Klasse', value: `<span class="dg-code">.modal--${size}</span>` })}
+                  ${UI.infoRow({ label: 'Außen-Padding', value: '14px (Kachel-Zone)' })}
+                  ${UI.infoRow({ label: 'Text-Rahmen', value: '28px rundum symmetrisch' })}
+                `
+              })}
+            </div>
+            <div>
+              ${UI.cardSection({
+                title: 'Schließ-Regel',
+                surface: true,
+                content: `<p class="dg-prose"><strong>Keine redundanten „Schließen“- oder „Abbrechen“-Buttons</strong> am unteren Rand. Geschlossen wird per X-Icon oben rechts, Backdrop-Klick oder Escape-Taste.</p>`
+              })}
+            </div>
+            ${size === 'lg' || size === 'xl' ? `
+              <div>
+                ${UI.cardSection({
+                  title: 'Fixierter Kopf & Scroll-Gradient',
+                  surface: true,
+                  content: `<p class="dg-prose">Wenn der Inhalt eines Fensters höher als der Bildschirm ist, bleiben <strong>Überschrift und Schließen-/Zurück-Icon oben fixiert</strong>. Nur der Inhalt darunter scrollt und blendet oben weich per <span class="dg-code">mask-image</span>-Gradient aus.</p>`
+                })}
+              </div>
+              <div>
+                ${UI.modularList({
+                  headerTitle: 'Beispiel-Liste zum Scrollen',
+                  cardMode: true,
+                  content: Array.from({ length: 10 }, (_, i) => UI.modularListItem({
+                    title: `Eintrag ${i + 1}`,
+                    subtitle: 'Scrolle nach unten, um den weichen oberen Gradienten zu sehen',
+                    trailing: `<span style="font-size:var(--fs-caption);color:var(--text-sub);">#${i + 1}</span>`
+                  })).join('')
+                })}
+              </div>
+            ` : ''}
+          `
+        });
+      }
+
+      function openStackParent() {
+        Modal.open({
+          title: 'Übergeordnetes Fenster',
+          size: 'md',
+          body: `
+            <div>
+              ${UI.cardSection({
+                title: 'Stack-Hierarchie',
+                surface: true,
+                content: `<p class="dg-prose">Wird aus einem Modal ein Unterfenster geöffnet, bleibt das übergeordnete Fenster im Hintergrund im Stack erhalten. Das Unterfenster erhält automatisch den <strong>Zurück-Pfeil (&lt;)</strong>.</p>`
+              })}
+            </div>
+            <div>
+              ${UI.modularList({
+                headerTitle: 'Unterfenster öffnen (Navigable List)',
+                cardMode: true,
+                content: [
+                  UI.modularListItem({
+                    title: 'Detail-Unterfenster öffnen',
+                    subtitle: 'Wechselt zu Ebene 2 mit Zurück-Pfeil',
+                    navigable: true,
+                    attrs: 'data-open-submodal="level2"'
+                  }),
+                  UI.modularListItem({
+                    title: 'Dirty-State Schutz testen',
+                    subtitle: 'Unterfenster mit ungespeicherten Änderungen',
+                    navigable: true,
+                    attrs: 'data-open-submodal="dirty"'
+                  })
+                ].join('')
+              })}
+            </div>
+          `,
+          onMount(el) {
+            el.querySelector('[data-open-submodal="level2"]').addEventListener('click', openStackChild);
+            el.querySelector('[data-open-submodal="dirty"]').addEventListener('click', openDirtyDemo);
+          }
+        });
+      }
+
+      function openStackChild() {
+        Modal.open({
+          title: 'Unterfenster (Ebene 2)',
+          size: 'sm',
+          body: `
+            <div>
+              ${UI.cardSection({
+                title: 'Verhalten',
+                surface: true,
+                content: `
+                  <p class="dg-prose">Ein Klick auf den <strong>Zurück-Pfeil</strong> schließt nur diese Ebene und blendet Ebene 1 wieder ein. Ein Klick auf den <strong>dunklen Backdrop</strong> schließt hingegen den gesamten Stack.</p>
+                `
+              })}
+            </div>
+            <div class="modal-actions-zone">
+              <button class="btn btn-primary" data-open-level3="true">Noch eine Ebene tiefer (Ebene 3)</button>
+            </div>
+          `,
+          onMount(el) {
+            el.querySelector('[data-open-level3]').addEventListener('click', () => {
+              Modal.open({
+                title: 'Ebene 3',
+                size: 'sm',
+                body: `
+                  <div>
+                    ${UI.cardSection({
+                      title: 'Kontinuität',
+                      surface: true,
+                      content: `<p class="dg-prose">Jede Ebene merkt sich ihren Zustand. Tippe oben rechts auf <strong>&lt;</strong> oder drücke <span class="dg-code">Esc</span>, um Schritt für Schritt zurückzugehen.</p>`
+                    })}
+                  </div>
+                `
+              });
+            });
+          }
+        });
+      }
+
+      function openDirtyDemo() {
+        const entry = Modal.open({
+          title: 'Dirty-State Formular',
+          size: 'sm',
+          isDirty: false,
+          body: `
+            <div>
+              <span class="section-header" style="margin-bottom:8px;">Titel bearbeiten</span>
+              <input type="text" class="compose-input" id="dirty-demo-input" value="Originalwert" placeholder="Etwas eintippen..." />
+              <p class="dg-prose" style="margin:8px 14px 0 14px;font-size:var(--fs-meta);">Sobald der Text geändert wird, aktiviert sich der Speichern-Button (100% Opacity) und das Modal schüttelt sich beim ersten Schließ-Versuch.</p>
+            </div>
+            <div class="modal-actions-zone">
+              <button class="btn btn-primary" id="dirty-demo-save" disabled>Änderungen speichern</button>
+            </div>
+          `,
+          onMount(el, modalEntry) {
+            const input = el.querySelector('#dirty-demo-input');
+            const saveBtn = el.querySelector('#dirty-demo-save');
+            const initial = input.value;
+            input.addEventListener('input', () => {
+              const changed = input.value.trim() !== '' && input.value !== initial;
+              saveBtn.disabled = !changed;
+              modalEntry.isDirty = changed;
+              modalEntry.closeAttempted = false;
+            });
+            saveBtn.addEventListener('click', () => {
+              modalEntry.isDirty = false;
+              Modal.closeTopDirect();
+              Toast.show('Änderungen gespeichert');
+            });
+          }
+        });
+        return entry;
+      }
+
+      return { openSizeDemo, openStackParent, openStackChild, openDirtyDemo };
+    })();
+
+    /* ==========================================================================
+       [JS 08.2] COLOR WHEEL PICKER (Ported 1:1 from App — Single & 2-Color Gradient)
+       ========================================================================== */
+    const ColorWheelPicker = (() => {
+      const WHEEL_SIZE = 160;
+
+      function hexToRgb(hex) {
+        let c = (hex || '').replace('#', '');
+        if (c.length === 3) c = c.split('').map((x) => x + x).join('');
+        const n = parseInt(c, 16);
+        if (isNaN(n)) return { r: 255, g: 255, b: 255 };
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function rgbToHex(r, g, b) {
+        const h = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+        return `#${h(r)}${h(g)}${h(b)}`.toUpperCase();
+      }
+
+      function hslToRgb(h, s, l) {
+        h /= 360; s /= 100; l /= 100;
+        let r, g, b;
+        if (s === 0) { r = g = b = l; }
+        else {
+          const hue2rgb = (p, q, t) => {
+            if (t < 0) t += 1; if (t > 1) t -= 1;
+            if (t < 1 / 6) return p + (q - p) * 6 * t;
+            if (t < 1 / 2) return q;
+            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+            return p;
+          };
+          const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+          const p = 2 * l - q;
+          r = hue2rgb(p, q, h + 1 / 3);
+          g = hue2rgb(p, q, h);
+          b = hue2rgb(p, q, h - 1 / 3);
+        }
+        return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+      }
+
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h /= 6;
+        }
+        return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+      }
+
+      function getReadableColorFromAngle(angleDeg, distRatio) {
+        const h = (angleDeg % 360 + 360) % 360;
+        const d = Math.max(0, Math.min(1, distRatio));
+        const s = Math.max(0, Math.min(100, Math.round(d * 100)));
+        const baseL = (h >= 45 && h <= 170) ? 48 : (h >= 200 && h <= 290 ? 64 : 56);
+        const targetL = Math.min(100, Math.round(baseL + (1 - d) * (100 - baseL)));
+        const { r, g, b } = hslToRgb(h, s, targetL);
+        return rgbToHex(r, g, b);
+      }
+
+      function createVibrantGradient(c1, c2, deg = 90) {
+        const a = hexToRgb(c1), b = hexToRgb(c2);
+        const midHex = rgbToHex(
+          (a.r + b.r) / 2 + (255 - (a.r + b.r) / 2) * 0.42,
+          (a.g + b.g) / 2 + (255 - (a.g + b.g) / 2) * 0.42,
+          (a.b + b.b) / 2 + (255 - (a.b + b.b) / 2) * 0.42
+        );
+        return `linear-gradient(${deg}deg, ${c1} 0%, ${c1} 24%, ${midHex} 50%, ${c2} 76%, ${c2} 100%)`;
+      }
+
+      function parseColors(val) {
+        if (val && val.includes('linear-gradient')) {
+          const hexes = val.match(/#[0-9a-fA-F]{6}/g);
+          if (hexes && hexes.length >= 2) return { isGradient: true, color1: hexes[0], color2: hexes[hexes.length - 1] };
+        }
+        return { isGradient: false, color1: val || '#3A82F7', color2: '#AF52DE' };
+      }
+
+      function getThumbPos(hex) {
+        if (!hex || hex.toUpperCase() === '#FFFFFF') return { x: WHEEL_SIZE / 2, y: WHEEL_SIZE / 2 };
+        const { r, g, b } = hexToRgb(hex);
+        const hsl = rgbToHsl(r, g, b);
+        if (hsl.l >= 98 || hsl.s === 0) return { x: WHEEL_SIZE / 2, y: WHEEL_SIZE / 2 };
+        const rad = (hsl.h - 90) * (Math.PI / 180);
+        const maxR = WHEEL_SIZE / 2 - 12;
+        const radLen = 9 + (maxR - 9) * Math.max(0, Math.min(1, hsl.s / 100));
+        return { x: WHEEL_SIZE / 2 + Math.cos(rad) * radLen, y: WHEEL_SIZE / 2 + Math.sin(rad) * radLen };
+      }
+
+      function drawWheel(canvas) {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        canvas.width = WHEEL_SIZE;
+        canvas.height = WHEEL_SIZE;
+        const center = WHEEL_SIZE / 2;
+        const radius = center - 6;
+        const img = ctx.createImageData(WHEEL_SIZE, WHEEL_SIZE);
+        const data = img.data;
+        for (let y = 0; y < WHEEL_SIZE; y++) {
+          for (let x = 0; x < WHEEL_SIZE; x++) {
+            const dx = x - center, dy = y - center;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const idx = (y * WHEEL_SIZE + x) * 4;
+            if (dist <= radius) {
+              let deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+              if (deg < 0) deg += 360;
+              const rgb = hexToRgb(getReadableColorFromAngle(deg, Math.min(1, dist / radius)));
+              const alpha = dist > radius - 1 ? (radius - dist) * 255 : 255;
+              data[idx] = rgb.r; data[idx + 1] = rgb.g; data[idx + 2] = rgb.b;
+              data[idx + 3] = Math.max(0, Math.min(255, Math.round(alpha)));
+            } else {
+              data[idx + 3] = 0;
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function mount(container, { color, onChange }) {
+        let current = color || '#3A82F7';
+        let dragging = false;
+
+        container.innerHTML = `
+          <div class="cw-wrap">
+            <div class="cw-stage" data-cw-stage>
+              <canvas data-cw-canvas style="width:160px;height:160px;display:block;border-radius:50%;"></canvas>
+              <div class="cw-thumb" data-cw-thumb></div>
+            </div>
+          </div>
+        `;
+
+        const canvas = container.querySelector('[data-cw-canvas]');
+        const stage = container.querySelector('[data-cw-stage]');
+        const thumb = container.querySelector('[data-cw-thumb]');
+
+        drawWheel(canvas);
+
+        const syncThumb = (pos = null) => {
+          const p = pos || getThumbPos(current);
+          thumb.style.left = `${p.x}px`;
+          thumb.style.top = `${p.y}px`;
+          thumb.style.backgroundColor = current;
+        };
+
+        syncThumb();
+
+        const handlePointer = (e) => {
+          const rect = stage.getBoundingClientRect();
+          const cx = rect.width / 2, cy = rect.height / 2;
+          const dx = e.clientX - (rect.left + cx);
+          const dy = e.clientY - (rect.top + cy);
+          const maxR = WHEEL_SIZE / 2 - 12;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          let chosen, pos;
+          if (dist < 11) {
+            chosen = '#FFFFFF';
+            pos = { x: cx, y: cy };
+          } else {
+            const clamped = Math.min(maxR, dist);
+            let deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+            if (deg < 0) deg += 360;
+            chosen = getReadableColorFromAngle(deg, Math.max(0.05, Math.min(1, (clamped - 8) / (maxR - 8))));
+            const rad = (deg - 90) * (Math.PI / 180);
+            pos = { x: cx + Math.cos(rad) * clamped, y: cy + Math.sin(rad) * clamped };
+          }
+          current = chosen;
+          syncThumb(pos);
+          if (onChange) onChange(current);
+        };
+
+        stage.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+          handlePointer(e);
+        });
+        stage.addEventListener('pointermove', (e) => { if (dragging) handlePointer(e); });
+        const endDrag = (e) => {
+          dragging = false;
+          try { if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        stage.addEventListener('pointerup', endDrag);
+        stage.addEventListener('pointercancel', endDrag);
+      }
+
+      function openAccentModal() {
+        Modal.open({
+          title: 'Akzentfarbe',
+          size: 'sm',
+          body: `
+            <div>
+              ${UI.cardSection({
+                title: 'Farbe wählen',
+                surface: true,
+                content: `
+                  <div id="modal-color-wheel" style="padding:4px 0;"></div>
+                  <div style="text-align:center;font-size:var(--fs-body);font-weight:var(--fw-bold);color:${AppState.accentColor};" data-accent-preview-text>${AppState.accentColor}</div>
+                `
+              })}
+            </div>
+            <div class="modal-actions-zone">
+              <button type="button" class="btn btn-secondary" id="modal-reset-accent">Auf Standard (#3A82F7)</button>
+            </div>
+          `,
+          onMount(el) {
+            const wheelHost = el.querySelector('#modal-color-wheel');
+            const previewEl = el.querySelector('[data-accent-preview-text]');
+            if (previewEl) previewEl.style.color = AppState.accentColor;
+            mount(wheelHost, {
+              color: AppState.accentColor,
+              onChange: (hex) => AppState.setAccentColor(hex)
+            });
+            el.querySelector('#modal-reset-accent').addEventListener('click', () => {
+              AppState.setAccentColor('#3A82F7');
+              mount(wheelHost, {
+                color: AppState.accentColor,
+                onChange: (hex) => AppState.setAccentColor(hex)
+              });
+            });
+          }
+        });
+      }
+
+      return { mount, openAccentModal };
+    })();
+
+    /* ==========================================================================
+       [JS 08.3] LIQUID DROPDOWN MODULE (Uses Shared Modular WindowMorph Engine)
+       ========================================================================== */
+    const LiquidDropdown = (() => {
+      let active = null;
+
+      function close(instant = false) {
+        if (!active) return;
+        const { backdrop, menu, triggerEl, origin, morphHandle } = active;
+        active = null;
+        if (triggerEl) {
+          triggerEl.classList.remove('is-open');
+          triggerEl.querySelector('.modular-list-chevron')?.classList.remove('is-open');
+        }
+        backdrop.remove();
+
+        if (instant) {
+          WindowMorph.releaseHandle(morphHandle);
+          menu.remove();
+          return;
+        }
+        WindowMorph.animateClose(menu, origin, {
+          zIndex: 9983,
+          allowGhost: false,
+          handle: morphHandle,
+          onFinish: () => menu.remove()
+        });
+      }
+
+      function open({ triggerEl, options, selectedValue, onSelect }) {
+        if (active && active.triggerEl === triggerEl) {
+          close();
+          return;
+        }
+        close(true);
+
+        const rect = triggerEl.getBoundingClientRect();
+        const origin = WindowMorph.getLastOrigin(1800) || { rect, el: triggerEl };
+
+        const backdrop = document.createElement('div');
+        backdrop.className = 'liquid-dropdown-backdrop';
+        backdrop.addEventListener('click', () => close());
+
+        const menu = document.createElement('div');
+        menu.className = 'liquid-dropdown with-noise';
+        menu.setAttribute('role', 'listbox');
+        menu.style.minWidth = `${Math.max(180, rect.width)}px`;
+        menu.style.maxWidth = 'calc(100vw - 24px)';
+
+        menu.innerHTML = options.map((opt) => {
+          const sel = opt.value === selectedValue;
+          return `
+            <button type="button" class="liquid-dropdown-item squishable ${sel ? 'is-selected' : ''}" data-dd-value="${opt.value}" role="option" aria-selected="${sel}">
+              <span>${opt.label}</span>
+              ${sel ? Icons.svg('check', 16, 2.5) : ''}
+            </button>
+          `;
+        }).join('');
+
+        document.body.appendChild(backdrop);
+        document.body.appendChild(menu);
+
+        // Smart positioning (down by default, flips up if near viewport bottom)
+        const gap = 8;
+        const menuW = menu.offsetWidth || Math.max(180, rect.width);
+        const menuH = menu.offsetHeight || 160;
+        const spaceBelow = window.innerHeight - rect.bottom - gap - 12;
+        const openUp = spaceBelow < menuH && rect.top > menuH + gap + 12;
+        const top = openUp ? Math.max(12, rect.top - menuH - gap) : Math.min(window.innerHeight - menuH - 12, rect.bottom + gap);
+        const left = Math.max(12, Math.min(window.innerWidth - menuW - 12, rect.left));
+        menu.style.top = `${top}px`;
+        menu.style.left = `${left}px`;
+
+        triggerEl.classList.add('is-open');
+        triggerEl.querySelector('.modular-list-chevron')?.classList.add('is-open');
+
+        const morphHandle = WindowMorph.animateOpen(menu, origin, { zIndex: 9983, allowGhost: false });
+        active = { backdrop, menu, triggerEl, origin, morphHandle };
+
+        menu.querySelectorAll('[data-dd-value]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.ddValue;
+            const picked = options.find((o) => o.value === val);
+            close();
+            if (onSelect && picked) onSelect(picked);
+          });
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && active) close();
+      });
+      window.addEventListener('resize', () => close(true));
+
+      return { open, close };
+    })();
+
+    /* ==========================================================================
+       [JS 08.4] FULLSCREEN WARNING MODULE (High-Impact Guard + Countdown Lock)
+       ========================================================================== */
+    const FullscreenWarning = (() => {
+      let activeOverlay = null;
+      let timer = null;
+
+      function close() {
+        if (timer) { clearInterval(timer); timer = null; }
+        if (activeOverlay) { activeOverlay.remove(); activeOverlay = null; }
+      }
+
+      function open({
+        title = 'Warnung',
+        messageHtml = '',
+        cancelLabel = 'Abbrechen',
+        confirmLabel = 'Trotzdem aktivieren',
+        countdownPrefix = 'Aktivieren',
+        countdownSeconds = 5,
+        onConfirm = null,
+        onCancel = null
+      }) {
+        close();
+        let remaining = countdownSeconds;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'fullscreen-warning-overlay';
+        overlay.setAttribute('role', 'alertdialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.innerHTML = `
+          <div style="color:var(--accent-orange);margin-bottom:20px;">${Icons.svg('alertTriangle', 64, 2)}</div>
+          <h2 class="fullscreen-warning-title">${title}</h2>
+          <p class="fullscreen-warning-text">${messageHtml}</p>
+          <div class="fullscreen-warning-actions">
+            <button type="button" class="fullscreen-warning-btn fullscreen-warning-btn--cancel squishable" data-fw-cancel>${cancelLabel}</button>
+            <button type="button" class="fullscreen-warning-btn fullscreen-warning-btn--confirm squishable" data-fw-confirm ${remaining > 0 ? 'disabled' : ''}>
+              ${remaining > 0 ? `${countdownPrefix} (${remaining})` : confirmLabel}
+            </button>
+          </div>
+        `;
+
+        document.body.appendChild(overlay);
+        activeOverlay = overlay;
+
+        const cancelBtn = overlay.querySelector('[data-fw-cancel]');
+        const confirmBtn = overlay.querySelector('[data-fw-confirm]');
+
+        cancelBtn.addEventListener('click', () => {
+          close();
+          if (onCancel) onCancel();
+        });
+
+        confirmBtn.addEventListener('click', () => {
+          if (remaining > 0) return;
+          close();
+          if (onConfirm) onConfirm();
+        });
+
+        if (remaining > 0) {
+          timer = setInterval(() => {
+            remaining -= 1;
+            if (remaining <= 0) {
+              clearInterval(timer);
+              timer = null;
+              confirmBtn.disabled = false;
+              confirmBtn.textContent = confirmLabel;
+            } else {
+              confirmBtn.textContent = `${countdownPrefix} (${remaining})`;
+            }
+          }, 1000);
+        }
+      }
+
+      function openExampleWarning(onConfirm, onCancel) {
+        open({
+          title: 'Vollbild-Warnung',
+          messageHtml: `
+            Dieses Layout-Beispiel zeigt eine <strong style="color:var(--accent-orange);">Vollbild-Warnung</strong> für kritische oder folgenschwere Aktionen.<br><br>
+            Aufbau: dunkler Blur-Hintergrund, zentriertes <strong style="color:#FFFFFF;">64px-Warnsymbol</strong>, kompakter Text (max. 360px Breite) und eine <strong style="color:#FFFFFF;">5-Sekunden-Countdown-Sperre</strong> auf dem Aktions-Button.
+          `,
+          confirmLabel: 'Verstanden',
+          countdownPrefix: 'Warten',
+          countdownSeconds: 5,
+          onConfirm,
+          onCancel
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeOverlay) close();
+      });
+
+      return { open, close, openExampleWarning };
+    })();
+
+    /* ==========================================================================
+       [JS 08.5] SETTINGS MODAL (Authentic 3-Tile Visual Illustrations & Zoom)
+       ========================================================================== */
+    const SettingsModal = (() => {
+      function buildBody() {
+        const fs = AppState.isFullScreen;
+        const perf = AppState.performanceMode;
+        const morph = AppState.liquidMorph;
+
+        return `
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            ${UI.cardSection({
+              title: 'Profil',
+              surface: true,
+              content: `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                  <div style="display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-size:var(--fs-body);font-weight:var(--fw-medium);color:var(--text-main);">Demo-Nutzer</span>
+                    <span style="font-size:var(--fs-caption);color:var(--text-sub);">DESIGN GUIDE</span>
+                  </div>
+                  <button class="btn btn-secondary btn-pill" data-settings-action="theme" style="flex-shrink:0;">
+                    ${AppState.theme === 'light' ? 'Dunkelmodus' : 'Hellmodus'}
+                  </button>
+                </div>
+              `
+            })}
+
+            ${UI.cardSection({
+              title: 'Display &amp; Layout',
+              surface: false,
+              content: `
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                <div class="settings-visual-grid">
+                  <!-- 1. Vollbild -->
+                  <div class="settings-visual-card squishable ${fs ? 'is-active' : ''}" data-settings-card="fullscreen">
+                    <div class="settings-mini-phone">
+                      <div style="position:absolute;top:4px;width:16px;height:2.5px;background:${fs ? 'rgba(58,130,247,0.45)' : '#3A3A3C'};border-radius:2px;"></div>
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${fs ? 'var(--accent-blue)' : '#636366'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+                      </svg>
+                      <div style="position:absolute;bottom:4px;width:14px;height:2px;background:${fs ? 'rgba(58,130,247,0.45)' : '#3A3A3C'};border-radius:2px;"></div>
+                    </div>
+                    <span class="settings-visual-label">Vollbild</span>
+                  </div>
+
+                  <!-- 2. Performance -->
+                  <div class="settings-visual-card squishable ${perf ? 'is-active' : ''}" data-settings-card="performance">
+                    <div class="settings-mini-phone">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${perf ? 'var(--accent-blue)' : '#636366'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.93 19.07 A 10 10 0 1 1 19.07 19.07" stroke-width="2"></path>
+                        <line x1="12" y1="12" x2="16.5" y2="7.5" stroke="${perf ? 'var(--accent-blue)' : '#8E8E93'}" stroke-width="2.2"></line>
+                        <circle cx="12" cy="12" r="2" fill="${perf ? 'var(--accent-blue)' : '#8E8E93'}"></circle>
+                      </svg>
+                      <div style="display:flex;gap:2px;margin-top:6px;">
+                        <div style="width:4px;height:2px;background:${perf ? 'var(--accent-blue)' : '#3A3A3C'};border-radius:1px;"></div>
+                        <div style="width:8px;height:2px;background:${perf ? 'var(--accent-blue)' : '#3A3A3C'};border-radius:1px;"></div>
+                        <div style="width:4px;height:2px;background:${perf ? 'var(--accent-blue)' : '#3A3A3C'};border-radius:1px;"></div>
+                      </div>
+                    </div>
+                    <span class="settings-visual-label">Performance</span>
+                  </div>
+
+                  <!-- 3. Fenster-Effekt -->
+                  <div class="settings-visual-card squishable ${morph ? 'is-active' : ''}" data-settings-card="morph">
+                    <div class="settings-mini-phone">
+                      <svg width="34" height="54" viewBox="0 0 34 54" fill="none">
+                        <circle cx="26" cy="46" r="3.2" fill="${morph ? 'var(--accent-blue)' : '#636366'}" opacity="${morph ? '0.95' : '0.7'}"></circle>
+                        <line x1="23.5" y1="43" x2="11" y2="34" stroke="${morph ? 'var(--accent-blue)' : '#545458'}" stroke-width="1.2" stroke-dasharray="2 2" stroke-linecap="round" opacity="${morph ? '0.7' : '0.45'}"></line>
+                        <line x1="27.5" y1="42.5" x2="28" y2="34" stroke="${morph ? 'var(--accent-blue)' : '#545458'}" stroke-width="1.2" stroke-dasharray="2 2" stroke-linecap="round" opacity="${morph ? '0.7' : '0.45'}"></line>
+                        <rect x="4.5" y="11" width="25" height="21" rx="6" fill="${morph ? 'rgba(58,130,247,0.22)' : 'rgba(99,99,102,0.18)'}" stroke="${morph ? 'var(--accent-blue)' : '#636366'}" stroke-width="1.6"></rect>
+                        <line x1="9" y1="18" x2="20" y2="18" stroke="${morph ? '#FFFFFF' : '#8E8E93'}" stroke-width="1.6" stroke-linecap="round" opacity="0.8"></line>
+                        <line x1="9" y1="24" x2="25" y2="24" stroke="${morph ? 'var(--accent-blue)' : '#636366'}" stroke-width="1.6" stroke-linecap="round" opacity="0.85"></line>
+                      </svg>
+                    </div>
+                    <span class="settings-visual-label">Fenster-Effekt</span>
+                  </div>
+                </div>
+
+                <div class="settings-zoom-row">
+                  <button type="button" class="settings-zoom-btn squishable" data-settings-zoom="-10" aria-label="Verkleinern">-</button>
+                  <span data-zoom-display style="font-size:var(--fs-body);font-weight:var(--fw-semibold);min-width:52px;text-align:center;color:var(--text-main);">${AppState.layoutScale}%</span>
+                  <button type="button" class="settings-zoom-btn squishable" data-settings-zoom="10" aria-label="Vergrößern">+</button>
+                </div>
+                </div>
+              `
+            })}
+          </div>
+        `;
+      }
+
+      let activeModalEl = null;
+
+      function bind(modalEl) {
+        activeModalEl = modalEl;
+        const themeBtn = modalEl.querySelector('[data-settings-action="theme"]');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            AppState.setTheme(AppState.theme === 'dark' ? 'light' : 'dark');
+            sync();
+          });
+        }
+        modalEl.querySelector('[data-settings-card="fullscreen"]')?.addEventListener('click', () => {
+          AppState.toggleFullScreen();
+        });
+        modalEl.querySelector('[data-settings-card="performance"]')?.addEventListener('click', () => {
+          AppState.setPerformanceMode(!AppState.performanceMode);
+          sync();
+        });
+        modalEl.querySelector('[data-settings-card="morph"]')?.addEventListener('click', () => {
+          AppState.setLiquidMorph(!AppState.liquidMorph);
+          sync();
+        });
+        modalEl.querySelectorAll('[data-settings-zoom]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            AppState.setLayoutScale(AppState.layoutScale + parseInt(btn.dataset.settingsZoom, 10));
+          });
+        });
+      }
+
+      function sync() {
+        if (!activeModalEl || !activeModalEl.isConnected) return;
+        const bodyEl = activeModalEl.querySelector('.modal-body-content');
+        if (!bodyEl) return;
+        bodyEl.innerHTML = buildBody();
+        bind(activeModalEl);
+      }
+
+      function open() {
+        Modal.open({
+          title: 'Einstellungen',
+          size: 'sm',
+          body: buildBody(),
+          onMount: bind,
+          onClose: () => { activeModalEl = null; }
+        });
+      }
+
+      return { open, sync };
+    })();
+
+    /* ==========================================================================
+       [JS 08.6] LIQUID GOOEY FAB MENU (Exact Metaball Spring + Rotation Physics)
+       ========================================================================== */
+    const FabMenu = (() => {
+      const ITEM_SPACING = 70;
+      const REST_SCALE = 0.85;
+      const overlay = document.getElementById('fab-overlay');
+      const gooStage = document.getElementById('fab-goo-stage');
+      const actionsLayer = document.getElementById('fab-actions-layer');
+      const mainBtn = document.getElementById('fab-main-btn');
+      let iconRotator = null;
+      let isOpen = false;
+      let gooHideTimer = null;
+      let activeAnims = [];
+
+      const items = [
+        { key: 'add', title: 'Fenster-Demo', color: '#34C759', icon: Icons.svg('plus', 28, 2.5), action: () => DemoModals.openStackParent() },
+        { key: 'search', title: 'Suchen', color: '#AF52DE', icon: Icons.svg('search', 24, 2.4), action: () => SearchOverlay.open() },
+        { key: 'settings', title: 'Einstellungen', color: 'var(--accent-blue)', icon: Icons.svg('settings', 24, 2), action: () => SettingsModal.open() }
+      ];
+
+      function lerpStops(stops, times, frac) {
+        if (frac <= times[0]) return stops[0];
+        for (let i = 1; i < times.length; i++) {
+          if (frac <= times[i]) {
+            const p = (frac - times[i - 1]) / (times[i] - times[i - 1]);
+            const smooth = p * p * (3 - 2 * p);
+            return stops[i - 1] + (stops[i] - stops[i - 1]) * smooth;
+          }
+        }
+        return stops[stops.length - 1];
+      }
+
+      function buildSpringOpenFrames(targetY, durationSec, isGoo) {
+        const steps = 36;
+        const sxStops = isGoo ? [0.72, 0.56, 0.96, 0.81, REST_SCALE] : [0.72, 0.58, 0.95, 0.82, REST_SCALE];
+        const syStops = isGoo ? [0.72, 1.26, 0.76, 0.89, REST_SCALE] : [0.72, 1.22, 0.77, 0.88, REST_SCALE];
+        const times = [0, 0.28, 0.6, 0.82, 1];
+        const frames = [];
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const t = frac * durationSec;
+          const pY = i === steps ? 1 : LiquidSpring.evalSpringProgress(t, 270, 18, 0.88);
+          const y = targetY * pY;
+          const sx = i === steps ? REST_SCALE : lerpStops(sxStops, times, frac);
+          const sy = i === steps ? REST_SCALE : lerpStops(syStops, times, frac);
+          let br = '50%';
+          if (frac > 0.14 && frac < 0.45) br = '50% 50% 41% 41% / 43% 43% 59% 59%';
+          else if (frac >= 0.45 && frac < 0.74) br = '46% 46% 50% 50% / 54% 54% 46% 46%';
+
+          const frame = {
+            transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+            borderRadius: br
+          };
+          if (!isGoo) {
+            const opP = Math.max(0, Math.min(1, (t - 0.12) / 0.16));
+            frame.opacity = Number(opP.toFixed(3));
+          }
+          frames.push(frame);
+        }
+        return frames;
+      }
+
+      function buildCloseFrames(targetY, durationSec, isGoo) {
+        const steps = 24;
+        const frames = [];
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const easeIn = frac * frac * (1.8 - 0.8 * frac);
+          const y = targetY * (1 - easeIn);
+          const sx = i === steps ? 0.72 : lerpStops([REST_SCALE, 0.6, 0.72], [0, 0.55, 1], frac);
+          const sy = i === steps ? 0.72 : lerpStops([REST_SCALE, 1.24, 0.72], [0, 0.55, 1], frac);
+          const br = (frac > 0.25 && frac < 0.8) ? '41% 41% 50% 50% / 59% 59% 43% 43%' : '50%';
+          const frame = {
+            transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+            borderRadius: br
+          };
+          if (!isGoo) {
+            const t = frac * durationSec;
+            frame.opacity = Number(Math.max(0, 1 - t / 0.11).toFixed(3));
+          }
+          frames.push(frame);
+        }
+        return frames;
+      }
+
+      function cancelAnims() {
+        activeAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+        activeAnims = [];
+      }
+
+      function init() {
+        mainBtn.innerHTML = `<span class="fab-icon-rotator">${Icons.svg('grid', 24, 2.2)}</span>`;
+        iconRotator = mainBtn.querySelector('.fab-icon-rotator');
+
+        gooStage.innerHTML = `<div class="fab-goo-blob" id="fab-goo-anchor" style="background:var(--accent-blue);"></div>` +
+          items.map((it) => `<div class="fab-goo-blob" data-goo-key="${it.key}" style="background:${it.color};"></div>`).join('');
+
+        actionsLayer.innerHTML = items.map((it, idx) => `
+          <button class="fab-action-btn" data-fab-key="${it.key}" style="background-color:${it.color};z-index:${109 - idx};" aria-label="${it.title}" title="${it.title}">
+            <span class="fab-action-icon" style="display:inline-flex;align-items:center;justify-content:center;pointer-events:none;">${it.icon}</span>
+          </button>
+        `).join('');
+
+        actionsLayer.querySelectorAll('.fab-action-btn').forEach((btn, idx) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            Modal.setTriggerFromElement(btn);
+            close();
+            items[idx].action();
+          });
+        });
+
+        mainBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggle();
+        });
+        overlay.addEventListener('click', close);
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isOpen) close();
+        });
+      }
+
+      function pulseMain(opening) {
+        if (AppState.performanceMode || !AppState.liquidMorph || typeof mainBtn.animate !== 'function') return;
+        const frames = opening
+          ? [
+              { transform: 'scale(1, 1)', offset: 0 },
+              { transform: 'scale(1.14, 0.87)', offset: 0.24 },
+              { transform: 'scale(0.9, 1.12)', offset: 0.54 },
+              { transform: 'scale(1.04, 0.97)', offset: 0.8 },
+              { transform: 'scale(1, 1)', offset: 1 }
+            ]
+          : [
+              { transform: 'scale(1, 1)', offset: 0 },
+              { transform: 'scale(0.91, 1.1)', offset: 0.24 },
+              { transform: 'scale(1.12, 0.89)', offset: 0.54 },
+              { transform: 'scale(0.98, 1.02)', offset: 0.8 },
+              { transform: 'scale(1, 1)', offset: 1 }
+            ];
+        activeAnims.push(mainBtn.animate(frames, { duration: 440, easing: 'ease-out' }));
+
+        const anchor = document.getElementById('fab-goo-anchor');
+        if (anchor && typeof anchor.animate === 'function') {
+          activeAnims.push(anchor.animate(frames, { duration: opening ? 480 : 420, easing: 'ease-out' }));
+        }
+      }
+
+      function open() {
+        if (isOpen) return;
+        isOpen = true;
+        if (gooHideTimer) { clearTimeout(gooHideTimer); gooHideTimer = null; }
+        const prevAnims = activeAnims;
+        activeAnims = [];
+
+        overlay.classList.add('is-open');
+        mainBtn.classList.add('is-open');
+        iconRotator.innerHTML = Icons.svg('close', 28, 2.5);
+        mainBtn.setAttribute('aria-label', 'Schnellaktionen schließen');
+
+        const morph = !AppState.performanceMode && AppState.liquidMorph;
+        if (morph) {
+          gooStage.classList.add('is-active');
+          pulseMain(true);
+        }
+
+        const btns = actionsLayer.querySelectorAll('.fab-action-btn');
+        items.forEach((it, idx) => {
+          const targetY = -(idx + 1) * ITEM_SPACING;
+          const btn = btns[idx];
+          const iconSpan = btn.querySelector('.fab-action-icon');
+          const blob = gooStage.querySelector(`[data-goo-key="${it.key}"]`);
+          btn.classList.add('is-open');
+
+          if (morph && typeof btn.animate === 'function') {
+            const durSec = 0.52 + idx * 0.035;
+            const delayMs = idx * 48;
+            if (blob) {
+              activeAnims.push(blob.animate(buildSpringOpenFrames(targetY, durSec, true), {
+                duration: Math.round(durSec * 1000), delay: delayMs, easing: 'linear', fill: 'both'
+              }));
+            }
+            activeAnims.push(btn.animate(buildSpringOpenFrames(targetY, durSec, false), {
+              duration: Math.round(durSec * 1000), delay: delayMs, easing: 'linear', fill: 'both'
+            }));
+            if (iconSpan) {
+              activeAnims.push(iconSpan.animate(
+                [{ transform: 'scale(0.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+                { duration: 220, delay: delayMs + 130, easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)', fill: 'both' }
+              ));
+            }
+          } else {
+            btn.style.transform = `translate3d(0, ${targetY}px, 0) scale(${REST_SCALE})`;
+            btn.style.opacity = '1';
+          }
+        });
+
+        // Alte Animationen erst NACH Start der neuen fill:'both'-Animationen beenden -> 0 Flackern
+        prevAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+      }
+
+      function close() {
+        if (!isOpen) return;
+        isOpen = false;
+        const prevAnims = activeAnims;
+        activeAnims = [];
+
+        overlay.classList.remove('is-open');
+        mainBtn.classList.remove('is-open');
+        iconRotator.innerHTML = Icons.svg('grid', 24, 2.2);
+        mainBtn.setAttribute('aria-label', 'Schnellaktionen öffnen');
+
+        const morph = !AppState.performanceMode && AppState.liquidMorph;
+        if (morph) pulseMain(false);
+
+        const btns = actionsLayer.querySelectorAll('.fab-action-btn');
+        let maxCloseMs = 0;
+        items.forEach((it, idx) => {
+          const targetY = -(idx + 1) * ITEM_SPACING;
+          const btn = btns[idx];
+          const iconSpan = btn.querySelector('.fab-action-icon');
+          const blob = gooStage.querySelector(`[data-goo-key="${it.key}"]`);
+          btn.classList.remove('is-open');
+
+          if (morph && typeof btn.animate === 'function') {
+            const revIdx = items.length - 1 - idx;
+            const durSec = 0.26 + revIdx * 0.022;
+            const delayMs = revIdx * 28;
+            maxCloseMs = Math.max(maxCloseMs, Math.round(durSec * 1000) + delayMs);
+            if (blob) {
+              activeAnims.push(blob.animate(buildCloseFrames(targetY, durSec, true), {
+                duration: Math.round(durSec * 1000), delay: delayMs, easing: 'linear', fill: 'both'
+              }));
+            }
+            activeAnims.push(btn.animate(buildCloseFrames(targetY, durSec, false), {
+              duration: Math.round(durSec * 1000), delay: delayMs, easing: 'linear', fill: 'both'
+            }));
+            if (iconSpan) {
+              activeAnims.push(iconSpan.animate(
+                [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.65)', opacity: 0 }],
+                { duration: 90, delay: delayMs, easing: 'ease-out', fill: 'both' }
+              ));
+            }
+          } else {
+            btn.style.transform = 'translate3d(0, 0, 0) scale(0.6)';
+            btn.style.opacity = '0';
+          }
+        });
+
+        // Alte Animationen erst NACH Start der neuen fill:'both'-Close-Animationen beenden -> kein Rücksprung/Flackern
+        prevAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+
+        if (morph) {
+          gooHideTimer = setTimeout(() => {
+            if (!isOpen) gooStage.classList.remove('is-active');
+          }, maxCloseMs + 30);
+        } else {
+          gooStage.classList.remove('is-active');
+        }
+      }
+
+      function toggle() { isOpen ? close() : open(); }
+
+      return { init, open, close, toggle };
+    })();
+
+    /* ==========================================================================
+       [JS 09] DESIGN GUIDE PAGES (The Content IS the Design System Specification)
+       ========================================================================== */
+    const Pages = (() => {
+      function pageHeader(title) {
+        return `
+          <div class="sticky-page-header">
+            <h2>${title}</h2>
+            <div class="sticky-page-header-actions">
+              <button class="header-icon-btn mobile-only-action" data-action="open-settings" aria-label="Einstellungen">${Icons.svg('settings', 22, 2)}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- PAGE 1: ÜBERSICHT ---------------- */
+      function renderOverview() {
+        return `
+          <div class="page-container page-transition">
+            ${pageHeader('Übersicht')}
+
+            <div class="dg-stats-grid">
+              ${UI.statCard({
+                label: 'Typografie',
+                value: '5 Stufen',
+                right: `<span class="status-badge status-badge--info">Fix</span>`,
+                meta: '26 · 18 · 14 · 13 · 12 px'
+              })}
+              ${UI.statCard({
+                label: 'Rand-Zonen',
+                value: '14 / 28 px',
+                right: `<span class="status-badge status-badge--success">Konzentrisch</span>`,
+                meta: 'Buttons: 21px Zwischen-Zone'
+              })}
+              ${UI.statCard({
+                label: 'Modal-Größen',
+                value: '4 Presets',
+                right: `<span class="status-badge status-badge--neutral">sm–xl</span>`,
+                meta: '340 · 500 · 680 · 850 px'
+              })}
+              ${UI.statCard({
+                label: 'Physik',
+                value: '120 fps',
+                right: `<span class="status-badge status-badge--warn">WAAPI</span>`,
+                meta: 'Analytische Federkurve'
+              })}
+            </div>
+
+            <div class="dg-grid-2">
+              ${UI.card({
+                title: 'Modulare Design-Architektur',
+                body: `
+                  ${UI.cardSection({
+                    title: 'Philosophie',
+                    surface: true,
+                    content: `
+                      <p class="dg-prose">Diese interaktive Demo-App bündelt alle Grundregeln des Design Systems (<span class="dg-code">tokens.css</span>, <span class="dg-code">components.css</span> &amp; Live-Guide). Jede Seite erklärt ihre eigenen Regeln live und zum Ausprobieren — auf <strong>Handy, Tablet und Desktop</strong>.</p>
+                    `
+                  })}
+                  ${UI.cardSection({
+                    title: 'Zentrale Prinzipien',
+                    surface: true,
+                    content: [
+                      UI.infoRow({ label: 'Kein Framework nötig', value: 'Reines HTML / CSS / JS' }),
+                      UI.infoRow({ label: 'Keine nativen Dialoge', value: 'Nur eigene Modals & Toasts' }),
+                      UI.infoRow({ label: 'Keine Emojis im UI', value: 'Klare SVG-Strich-Icons' }),
+                      UI.infoRow({ label: 'Touch & Desktop', value: 'Responsive ab 850px Breakpoint' })
+                    ].join('')
+                  })}
+                `,
+                footer: `<button class="btn btn-primary" data-nav-jump="layout">Geometrie &amp; Ränder erkunden</button>`
+              })}
+
+              ${UI.card({
+                title: 'Live-Einstellungen',
+                body: `
+                  ${UI.modularList({
+                    headerTitle: 'Darstellung & Effekte',
+                    cardMode: true,
+                    content: [
+                      UI.modularListItem({
+                        title: 'Heller Modus (Light Theme)',
+                        subtitle: 'Wechselt zwischen OLED-Schwarz (#000) und Hell (#EFEFF4)',
+                        trailing: UI.toggle({ checked: AppState.theme === 'light', syncKey: 'theme', attrs: 'data-toggle-action="theme"' })
+                      }),
+                      UI.modularListItem({
+                        title: 'Liquid-Spring Morphing',
+                        subtitle: 'Fenster fliegen federnd aus dem auslösenden Button',
+                        trailing: UI.toggle({ checked: AppState.liquidMorph, syncKey: 'morph', attrs: 'data-toggle-action="morph"' })
+                      }),
+                      UI.modularListItem({
+                        title: 'Performance-Modus',
+                        subtitle: 'Deaktiviert Blur, Schatten, Rauschen & Animationen',
+                        trailing: UI.toggle({ checked: AppState.performanceMode, syncKey: 'perf', attrs: 'data-toggle-action="perf"' })
+                      })
+                    ].join('')
+                  })}
+                  ${UI.modularList({
+                    headerTitle: 'Direkt ausprobieren',
+                    cardMode: true,
+                    content: [
+                      UI.modularListItem({
+                        title: 'Einstellungen-Fenster öffnen',
+                        subtitle: 'Visuelle 3er-Karten (Vollbild, Performance, Morph) & Zoom',
+                        navigable: true,
+                        attrs: 'data-action="open-settings"'
+                      }),
+                      UI.modularListItem({
+                        title: 'Submodal-Stack öffnen',
+                        subtitle: 'Zeigt Fenster-Hierarchie mit automatischem Zurück-Pfeil',
+                        navigable: true,
+                        attrs: 'data-demo="stack"'
+                      }),
+                      UI.modularListItem({
+                        title: 'Vollbild-App-Ordner öffnen',
+                        subtitle: 'Geblurrtes Navigations-Overlay für alle Bereiche',
+                        navigable: true,
+                        attrs: 'data-demo="folder"'
+                      })
+                    ].join('')
+                  })}
+                `
+              })}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- PAGE 2: GEOMETRIE & LAYOUT ---------------- */
+      function renderLayout() {
+        return `
+          <div class="page-container page-transition">
+            ${pageHeader('Geometrie & Layout')}
+
+            ${UI.card({
+              title: 'Wichtigste Regel: Konzentrische Kantenradien',
+              badge: `<span class="status-badge status-badge--warn">Pflichtregel</span>`,
+              body: `
+                <p class="dg-prose" style="margin:0 14px;">
+                  Jedes eingebettete Element folgt zwingend der Formel <strong>R_innen = R_außen − Abstand (Padding)</strong>.
+                  Ein inneres Element darf <strong>niemals</strong> einen größeren Radius haben als der verbleibende Rest-Radius.
+                  Deshalb werden <strong>maximal 2 Kachel-Ebenen</strong> ineinander verschachtelt (z. B. Card → Sub-Kachel, aber niemals eine 3. Kachel darin).
+                </p>
+                <div class="dg-grid-3" style="padding:0 14px 4px 14px;">
+                  ${UI.infoRow({ label: 'Modal / Card', value: '28px / 24px' })}
+                  ${UI.infoRow({ label: 'Sub-Kachel (14px)', value: '14px Radius' })}
+                  ${UI.infoRow({ label: 'Buttons (21px Zone)', value: '12px / 10px' })}
+                </div>
+              `
+            })}
+
+            <div class="dg-grid-2">
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <div class="dg-blueprint-outer">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0 14px;">
+                    <h3 class="card-title" style="margin:0;">Zweistufiges Rand-System</h3>
+                    <span class="dg-blueprint-tag" style="background:rgba(58,130,247,0.22);color:var(--accent-blue);">Außen 28px · 14px Zone</span>
+                  </div>
+                  <div class="dg-blueprint-tile">
+                    <span class="dg-blueprint-tag" style="background:rgba(52,199,89,0.22);color:var(--accent-green);">Sub-Kachel 14px · 28px Text-Zone</span>
+                    <p class="dg-prose">Überschrift (<span class="dg-code">14px + 14px</span>) und Kachel-Inhalt beginnen exakt auf derselben vertikalen 28px-Sichtlinie — rundum symmetrisch zum 28px-Außenrand.</p>
+                  </div>
+                  <div class="dg-blueprint-action">
+                    21px Zwischen-Zone (14px + 7px) · 12px Button-Radius
+                  </div>
+                </div>
+
+                ${UI.card({
+                  title: 'Konzentrische Radien-Tabelle',
+                  body: `
+                    ${UI.cardSection({
+                      surface: true,
+                      content: `
+                        ${UI.infoRow({ label: 'Modal (Außen)', value: '28px Radius' })}
+                        ${UI.infoRow({ label: 'Haupt-Kachel (.card)', value: '24px Radius' })}
+                        ${UI.infoRow({ label: 'Sub-Kachel (14px Zone)', value: '14px Radius' })}
+                        ${UI.infoRow({ label: 'Standard-Button (.btn)', value: '12px (21px Zone)' })}
+                        ${UI.infoRow({ label: 'Kompakt-Button (.btn-sm)', value: '10px Radius' })}
+                        ${UI.infoRow({ label: 'Inputs & Dropdowns', value: '12px / 16px → 10px' })}
+                        ${UI.infoRow({ label: 'Pills & Badges', value: '999px (Kreis)' })}
+                      `
+                    })}
+                  `
+                })}
+              </div>
+
+              ${UI.card({
+                title: 'Kachel-Bausteine (Card-Modul)',
+                headerRight: `<span class="status-badge status-badge--info">Standard</span>`,
+                body: `
+                  ${UI.cardSection({
+                    title: 'Sektions-Header & Grundlinie',
+                    right: `<button class="btn btn-secondary btn-pill">+ Aktion</button>`,
+                    surface: true,
+                    content: `
+                      <p class="dg-prose">Sektions-Überschriften liegen linksbündig mit <span class="dg-code">14px</span> Einzug (<span class="dg-code">line-height: 1</span>). Rechte Aktions-Pills richten sich über <span class="dg-code">align-items: flex-end</span> exakt auf die Text-Unterkante aus.</p>
+                    `
+                  })}
+                  ${UI.cardSection({
+                    title: 'Sektionen-Kapselung',
+                    surface: true,
+                    content: `
+                      <p class="dg-prose">Zusammengehörige Blöcke (Überschrift + Liste/Kachel) werden immer in ein gemeinsames <span class="dg-code">&lt;div&gt;</span> gekapselt. So wirkt der <span class="dg-code">gap: 16px / 20px</span> nur zwischen Hauptblöcken, nie zwischen Header und Inhalt.</p>
+                    `
+                  })}
+                  ${UI.cardSection({
+                    title: 'Freistehende Symbole (ohne Kachel)',
+                    surface: true,
+                    content: `
+                      <p class="dg-prose"><strong>Wichtige Regel:</strong> Klickbare Symbole (z. B. Einstellungen-Zahnrad in der Kopfzeile, Schließen <span class="dg-code">×</span>, Zurück <span class="dg-code">&lt;</span>, Navigations-Pfeile, Lösch-Icons an Tags) erhalten <strong>keinen eigenen Kachel-Hintergrund</strong> (<span class="dg-code">background: transparent; border: none;</span>).</p>
+                    `
+                  })}
+                  ${UI.cardSection({
+                    title: 'Konzentrische Pill-Icons',
+                    surface: false,
+                    content: `
+                      <div style="display:flex;flex-direction:column;gap:10px;padding:0 14px;">
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                          <button class="concentric-pill squishable">
+                            <span class="concentric-pill-dot" style="background:var(--accent-blue);">${Icons.svg('sparkles', 12, 2.4)}</span>
+                            <span>Konzentrische Pill</span>
+                          </button>
+                          <button class="btn btn-secondary btn-icon-circle" aria-label="Hinzufügen">${Icons.svg('plus', 16, 2.4)}</button>
+                        </div>
+                        <p class="dg-prose" style="font-size:var(--fs-meta);">Runde Icons in Pills: <span class="dg-code">height: 30px</span>, <span class="dg-code">padding: 4px</span>, Innenkreis <span class="dg-code">22×22px</span>. Icon-Buttons ohne Text sind immer exakt kreisrund (<span class="dg-code">width === height</span>).</p>
+                      </div>
+                    `
+                  })}
+                `,
+                footer: `
+                  <button class="btn btn-secondary" data-demo="size-md">Modal-Layout ansehen</button>
+                  <button class="btn btn-primary" data-demo="size-sm">Kleines Modal (sm)</button>
+                `,
+                footerRow: true
+              })}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- PAGE 3: FARBEN & TYPOGRAFIE ---------------- */
+      function renderTokens() {
+        const swatches = [
+          { name: '--bg-color', val: 'OLED #000 / #EFEFF4', css: 'var(--bg-color)' },
+          { name: '--card-bg', val: '#181818 / #FFFFFF', css: 'var(--card-bg)' },
+          { name: '--item-bg', val: '6% Kontrast-Tint', css: 'var(--item-bg)' },
+          { name: '--accent-blue', val: '#3A82F7 / #007AFF', css: 'var(--accent-blue)' },
+          { name: '--accent-orange', val: '#FF5A00 (Danger)', css: 'var(--accent-orange)' },
+          { name: '--accent-green', val: '#34C759 (Aktiv)', css: 'var(--accent-green)' },
+          { name: '--text-main', val: '#FFFFFF / #111113', css: 'var(--text-main)' },
+          { name: '--text-sub', val: '#999999 / #66666E', css: 'var(--text-sub)' }
+        ];
+
+        return `
+          <div class="page-container page-transition">
+            ${pageHeader('Farben & Typografie')}
+
+            <div class="dg-grid-2">
+              ${UI.card({
+                title: 'Farb-Tokens (Klick zum Kopieren)',
+                headerRight: `<button type="button" class="btn btn-primary btn-pill" data-action="open-accent-picker">Akzentfarbe</button>`,
+                body: `
+                  <div class="dg-swatch-grid">
+                    ${swatches.map((s) => `
+                      <div class="dg-swatch squishable" data-copy-token="var(${s.name})">
+                        <div class="dg-swatch-chip" style="background:${s.css};"></div>
+                        <div class="dg-swatch-meta">
+                          <div class="dg-swatch-name">${s.name}</div>
+                          <div class="dg-swatch-val">${s.val}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  ${UI.cardSection({
+                    title: 'Liquid Glass (.glass-rim) & Blur-Falle',
+                    surface: true,
+                    content: `
+                      <p class="dg-prose">Schwebende Flächen (Modals, Toasts, Floating-Navbar) nutzen <span class="dg-code">backdrop-filter: blur(50px) saturate(165%)</span>, dezentes SVG-Rauschen (<span class="dg-code">.with-noise</span>) und den gradientenbasierten Lichtrand <span class="dg-code">.glass-rim</span>.</p>
+                      <p class="dg-prose"><strong>Wichtige Regel:</strong> Niemals <span class="dg-code">will-change: transform</span> oder <span class="dg-code">opacity</span> dauerhaft auf Eltern-Container setzen, die Glas-Elemente enthalten — das isoliert den GPU-Layer und zerstört den Blur.</p>
+                    `
+                  })}
+                `
+              })}
+
+              ${UI.card({
+                title: '5-Stufen Typografie-Skala',
+                body: `
+                  ${UI.cardSection({
+                    title: 'Feste Schriftgrößen & Stärken',
+                    surface: true,
+                    content: `
+                      <div style="display:flex;flex-direction:column;gap:14px;">
+                        <div>
+                          <div style="font-size:var(--fs-display);font-weight:var(--fw-semibold);line-height:1.15;opacity:0.86;">Display · 26px</div>
+                          <div class="card-subtitle"><span class="dg-code">--fs-display</span> · 600/700 · Modal-Titel, KPI-Werte</div>
+                        </div>
+                        <div>
+                          <div style="font-size:var(--fs-title);font-weight:var(--fw-bold);line-height:1.25;">Title · 18px</div>
+                          <div class="card-subtitle"><span class="dg-code">--fs-title</span> · 700 · Kachel-Überschriften (.card-title)</div>
+                        </div>
+                        <div>
+                          <div style="font-size:var(--fs-body);font-weight:var(--fw-medium);line-height:1.35;">Body · 14px (400 / 500 / 600)</div>
+                          <div class="card-subtitle"><span class="dg-code">--fs-body</span> · Fließtext, Listen-Titel, Buttons, Inputs</div>
+                        </div>
+                        <div>
+                          <div style="font-size:var(--fs-meta);font-weight:var(--fw-semibold);line-height:1.3;">Meta · 13px (600 Header / 400 Subtitle)</div>
+                          <div class="card-subtitle"><span class="dg-code">--fs-meta</span> · Sektions-Überschriften &amp; Beschreibungen</div>
+                        </div>
+                        <div>
+                          <div style="font-size:var(--fs-caption);font-weight:var(--fw-semibold);line-height:1.3;">Caption · 12px</div>
+                          <div class="card-subtitle"><span class="dg-code">--fs-caption</span> · 600 · Badges, Pill-Buttons, Status-Labels</div>
+                        </div>
+                      </div>
+                    `
+                  })}
+                  ${UI.cardSection({
+                    title: 'Semantische Status-Badges',
+                    surface: true,
+                    content: `
+                      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <span class="status-badge status-badge--success">Aktiv</span>
+                        <span class="status-badge status-badge--info">Geplant</span>
+                        <span class="status-badge status-badge--warn">Warnung</span>
+                        <span class="status-badge status-badge--neutral">Neutral</span>
+                      </div>
+                    `
+                  })}
+                `
+              })}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- PAGE 4: KOMPONENTEN ---------------- */
+      function renderComponents() {
+        return `
+          <div class="page-container page-transition">
+            ${pageHeader('Komponenten')}
+
+            <div class="dg-grid-2">
+              ${UI.card({
+                title: 'Modulare Listen (ModularList)',
+                body: `
+                  ${UI.modularList({
+                    headerTitle: 'Aufklappbare Liste (Smooth Accordion)',
+                    cardMode: true,
+                    content: [
+                      UI.modularListItem({
+                        leading: `<span style="color:var(--accent-blue);display:inline-flex;align-items:center;justify-content:center;">${Icons.svg('grid', 20)}</span>`,
+                        title: 'Slot-Reihenfolge & Geometrie',
+                        subtitle: 'Tippen zum Aufklappen',
+                        badge: '52px',
+                        expandableContent: 'Jede Zeile folgt strikt der Reihenfolge: [Leading] -> [Title + Inline-Badge / Subtitle] -> [Trailing + Chevron]. Mindest-Zeilenhöhe 52px (44px kompakt), Padding 10px 14px, flex-shrink: 0.'
+                      }),
+                      UI.modularListItem({
+                        leading: `<span style="color:var(--accent-green);display:inline-flex;align-items:center;justify-content:center;">${Icons.svg('sliders', 20)}</span>`,
+                        title: 'Scroll-Container Regel',
+                        subtitle: 'ScrollGradientWrapper mit padding-bottom: 0px',
+                        expandableContent: 'In scrollbaren Listen innerhalb von Modals muss padding-bottom: 0px gesetzt sein, damit der 20px-Rasterabstand zu nachfolgenden Buttons nicht verfälscht wird. Alle Zeilen tragen flex-shrink: 0.'
+                      })
+                    ].join('')
+                  })}
+                  ${UI.modularList({
+                    headerTitle: 'Gruppierte Liste (ModularListGroup)',
+                    cardMode: true,
+                    content: [
+                      UI.modularListGroup({
+                        title: 'Navigation (Navigable >)',
+                        content: [
+                          UI.modularListItem({
+                            title: 'Fenster-Vorschau öffnen',
+                            subtitle: 'Einträge die ein Modal öffnen erhalten immer den Chevron >',
+                            navigable: true,
+                            attrs: 'data-demo="size-md"'
+                          }),
+                          UI.modularListItem({
+                            title: 'Such-Overlay starten',
+                            subtitle: 'Vollbild-Blur Suchleiste als eigenes Modul',
+                            navigable: true,
+                            attrs: 'data-action="open-search"'
+                          })
+                        ].join('')
+                      }),
+                      UI.modularListGroup({
+                        title: 'Zustände & Trennung',
+                        content: [
+                          UI.modularListItem({
+                            title: 'Aktiver Eintrag',
+                            badge: 'Standard',
+                            trailing: `<span style="font-size:var(--fs-meta);color:var(--text-sub);">52px</span>`
+                          }),
+                          UI.modularListItem({
+                            title: 'Gedimmter Eintrag (muted)',
+                            muted: true,
+                            trailing: `<span style="font-size:var(--fs-meta);color:var(--text-sub);">60%</span>`
+                          })
+                        ].join('')
+                      })
+                    ].join('')
+                  })}
+                `
+              })}
+
+              ${UI.card({
+                title: 'Buttons, Tabs & Eingaben',
+                body: `
+                  ${UI.cardSection({
+                    title: 'Button-Varianten & Größen (21px Zwischen-Zone)',
+                    surface: false,
+                    content: `
+                      <div class="btn-action-zone">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                          <button class="btn btn-primary">Primary</button>
+                          <button class="btn btn-secondary">Secondary</button>
+                          <button class="btn btn-danger">Danger</button>
+                          <button class="btn btn-primary" id="btn-loading-demo">Lade-Test</button>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:4px;">
+                          <button class="btn btn-secondary btn-sm">Kompakt (sm)</button>
+                          <button class="btn btn-primary btn-pill">Pill-Button</button>
+                          <button class="btn btn-ghost btn-sm">Ghost</button>
+                          <button class="btn btn-primary btn-pill" disabled>Disabled (0.4)</button>
+                        </div>
+                      </div>
+                    `
+                  })}
+
+                  ${UI.cardSection({
+                    title: 'BouncyTabs (Inhaltsbreite & per Ziehen verschiebbar)',
+                    surface: false,
+                    content: `
+                      <div style="display:flex;flex-direction:column;gap:10px;padding:0 14px;">
+                        <div class="bouncy-tabs" id="demo-bouncy-tabs">
+                          <div class="bouncy-tabs-bg"></div>
+                          <div class="bouncy-tabs-indicator"></div>
+                          <button class="bouncy-tab-btn is-active" data-tab="a">Federnd</button>
+                          <button class="bouncy-tab-btn" data-tab="b">Kompakt</button>
+                          <button class="bouncy-tab-btn" data-tab="c">Aktiv</button>
+                        </div>
+                        <p class="dg-prose" style="font-size:var(--fs-meta);">BouncyTabs passen sich exakt der Textbreite an (<span class="dg-code">width: fit-content</span>). Die Auswahl-Pill lässt sich per Klick oder Gedrückthalten &amp; Ziehen verschieben.</p>
+                      </div>
+                    `
+                  })}
+
+                  ${UI.cardSection({
+                    title: 'Liquid-Glass Dropliste (statt nativem select)',
+                    surface: false,
+                    content: `
+                      <button type="button" class="liquid-dropdown-trigger squishable" id="demo-liquid-dropdown">
+                        <span id="demo-liquid-dropdown-label">Sortierung: Zuletzt geändert</span>
+                        <span class="modular-list-chevron">${Icons.svg('chevronDown', 16, 2.4)}</span>
+                      </button>
+                    `
+                  })}
+
+                  ${UI.cardSection({
+                    title: 'Eingabefeld (Android-Autofill-Regel)',
+                    surface: false,
+                    content: `
+                      <input type="search" inputmode="search" autocomplete="nope" autocorrect="off" class="compose-input" placeholder="type='search' verhindert Android-Passwort-Leiste" />
+                      <p class="empty-state-text">Beispiel für einen zentrierten Empty State (16px / 12px Padding).</p>
+                    `
+                  })}
+                `
+              })}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------------- PAGE 5: FENSTER & VERHALTEN ---------------- */
+      function renderModals() {
+        return `
+          <div class="page-container page-transition">
+            ${pageHeader('Fenster & Verhalten')}
+
+            <div class="dg-grid-2">
+              ${UI.card({
+                title: 'Standardisierte Modal-Größen',
+                body: `
+                  ${UI.modularList({
+                    headerTitle: 'Größen-Presets testen',
+                    cardMode: true,
+                    content: [
+                      UI.modularListItem({ title: 'Small (sm · 340px)', subtitle: 'Bestätigungen, kleine Picker, Schnellaktionen', navigable: true, attrs: 'data-demo="size-sm"' }),
+                      UI.modularListItem({ title: 'Medium (md · 500px)', subtitle: 'Formulare, Einstellungen, Detail-Dialoge', navigable: true, attrs: 'data-demo="size-md"' }),
+                      UI.modularListItem({ title: 'Large (lg · 680px)', subtitle: 'Übersichten, Ordner, mehrspaltige Listen', navigable: true, attrs: 'data-demo="size-lg"' }),
+                      UI.modularListItem({ title: 'Extra Large (xl · 850px)', subtitle: 'Dashboards, Tabellen, Logs, Split-Views', navigable: true, attrs: 'data-demo="size-xl"' })
+                    ].join('')
+                  })}
+                  ${UI.cardSection({
+                    title: 'Stack & Dirty-State Schutz',
+                    surface: false,
+                    content: `
+                      <div class="btn-action-zone">
+                        <button class="btn btn-primary" data-demo="stack">Submodal-Stack (3 Ebenen) öffnen</button>
+                        <button class="btn btn-secondary" data-demo="dirty">Dirty-State Shake-Schutz testen</button>
+                        <button class="btn btn-danger" data-demo="perf-warning">Vollbild-Warnung (Countdown) testen</button>
+                        <button class="btn btn-secondary" data-toast="Liquid-Drop Toast von oben (WAAPI)">Toast-Animation auslösen</button>
+                      </div>
+                    `
+                  })}
+                `
+              })}
+
+              ${UI.card({
+                title: 'Interaktions- & Feedback-Regeln',
+                body: `
+                  ${UI.cardSection({
+                    title: 'Squishable vs. No-Squish',
+                    surface: false,
+                    content: `
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div class="card squishable" style="background:var(--item-bg);padding:14px;border-radius:14px;">
+                          <div style="font-weight:600;margin-bottom:4px;">Interaktiv</div>
+                          <div class="card-subtitle">.squishable (0.96)</div>
+                        </div>
+                        <div class="card no-squish" style="background:var(--item-bg);padding:14px;border-radius:14px;">
+                          <div style="font-weight:600;margin-bottom:4px;">Statisch</div>
+                          <div class="card-subtitle">.no-squish (stabil)</div>
+                        </div>
+                      </div>
+                      <p class="dg-prose" style="font-size:var(--fs-meta);margin:10px 14px 0 14px;">Dank CSS <span class="dg-code">:has(.btn:active)</span> squisht eine Eltern-Kachel niemals mit, wenn ein Button darin gedrückt wird.</p>
+                    `
+                  })}
+
+                  ${UI.cardSection({
+                    title: 'Long-Press Demo (500ms gedrückt halten)',
+                    surface: false,
+                    content: `
+                      <div class="dg-hold-box squishable" id="demo-longpress-box">
+                        <div class="dg-hold-fill" id="demo-longpress-fill"></div>
+                        <div style="position:relative;z-index:1;">
+                          <div style="font-weight:600;margin-bottom:2px;">Gedrückt halten zum Bearbeiten</div>
+                          <div class="card-subtitle">Öffnet nach 500ms das Bearbeitungs-Modal</div>
+                        </div>
+                      </div>
+                    `
+                  })}
+
+                  ${UI.cardSection({
+                    title: 'Seiten-Übergänge & Listen',
+                    surface: true,
+                    content: [
+                      UI.infoRow({ label: 'Seitenwechsel', value: 'Fade-In 0.24s ease-out' }),
+                      UI.infoRow({ label: 'Mobile Header', value: 'Bleibt sofort stabil stehen' }),
+                      UI.infoRow({ label: 'Listen-Einträge', value: 'Kein Hochfliegen beim Laden' }),
+                      UI.infoRow({ label: 'Nachladen', value: 'Weiche Opacity-Dimmung (0.6)' })
+                    ].join('')
+                  })}
+                `
+              })}
+            </div>
+          </div>
+        `;
+      }
+
+      function bindPageEvents(container) {
+        UI.initAccordions(container);
+
+        container.querySelectorAll('[data-nav-jump]').forEach((el) => {
+          el.addEventListener('click', () => Router.navigate(el.dataset.navJump));
+        });
+
+        container.querySelectorAll('[data-action="open-search"]').forEach((el) => {
+          el.addEventListener('click', () => SearchOverlay.open());
+        });
+
+        container.querySelectorAll('[data-action="open-settings"]').forEach((el) => {
+          el.addEventListener('click', () => SettingsModal.open());
+        });
+
+        container.querySelectorAll('[data-action="open-accent-picker"]').forEach((el) => {
+          el.addEventListener('click', () => ColorWheelPicker.openAccentModal());
+        });
+
+        container.querySelectorAll('[data-action="toggle-theme"]').forEach((el) => {
+          el.addEventListener('click', () => {
+            AppState.setTheme(AppState.theme === 'dark' ? 'light' : 'dark');
+            el.innerHTML = Icons.svg(AppState.theme === 'light' ? 'moon' : 'sun', 18, 2.2);
+          });
+        });
+
+        container.querySelectorAll('[data-toggle-action]').forEach((input) => {
+          input.addEventListener('change', () => {
+            const action = input.dataset.toggleAction;
+            if (action === 'theme') AppState.setTheme(input.checked ? 'light' : 'dark');
+            if (action === 'perf') AppState.setPerformanceMode(input.checked);
+            if (action === 'morph') AppState.setLiquidMorph(input.checked);
+          });
+        });
+
+        container.querySelectorAll('[data-toast]').forEach((el) => {
+          el.addEventListener('click', () => Toast.show(el.dataset.toast));
+        });
+
+        container.querySelectorAll('[data-copy-token]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const token = el.dataset.copyToken;
+            if (navigator.clipboard) navigator.clipboard.writeText(token).catch(() => {});
+            Toast.show(`Kopiert: ${token}`);
+          });
+        });
+
+        container.querySelectorAll('[data-demo]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const d = el.dataset.demo;
+            if (d.startsWith('size-')) DemoModals.openSizeDemo(d.replace('size-', ''));
+            else if (d === 'stack') DemoModals.openStackParent();
+            else if (d === 'dirty') DemoModals.openDirtyDemo();
+            else if (d === 'perf-warning') {
+              FullscreenWarning.openExampleWarning();
+            }
+            else if (d === 'folder') AppFolder.open();
+          });
+        });
+
+        const loadingBtn = container.querySelector('#btn-loading-demo');
+        if (loadingBtn) {
+          loadingBtn.addEventListener('click', () => {
+            loadingBtn.disabled = true;
+            loadingBtn.innerHTML = '<span class="btn-spinner"></span><span>Lädt...</span>';
+            setTimeout(() => {
+              loadingBtn.disabled = false;
+              loadingBtn.textContent = 'Lade-Test';
+            }, 1200);
+          });
+        }
+
+        const bouncy = container.querySelector('#demo-bouncy-tabs');
+        if (bouncy) UI.initBouncyTabs(bouncy);
+
+        const ddTrigger = container.querySelector('#demo-liquid-dropdown');
+        const ddLabel = container.querySelector('#demo-liquid-dropdown-label');
+        if (ddTrigger && ddLabel) {
+          let currentDdVal = 'recent';
+          const ddOptions = [
+            { value: 'recent', label: 'Sortierung: Zuletzt geändert' },
+            { value: 'alpha', label: 'Sortierung: Alphabetisch (A–Z)' },
+            { value: 'priority', label: 'Sortierung: Priorität' },
+            { value: 'compact', label: 'Sortierung: Kompakt' }
+          ];
+          ddTrigger.addEventListener('click', () => {
+            LiquidDropdown.open({
+              triggerEl: ddTrigger,
+              options: ddOptions,
+              selectedValue: currentDdVal,
+              onSelect: (picked) => {
+                currentDdVal = picked.value;
+                ddLabel.textContent = picked.label;
+              }
+            });
+          });
+        }
+
+        const holdBox = container.querySelector('#demo-longpress-box');
+        const holdFill = container.querySelector('#demo-longpress-fill');
+        if (holdBox && holdFill) {
+          let holdTimer = null;
+          const startHold = () => {
+            holdFill.style.transition = AppState.performanceMode ? 'none' : 'width 0.5s linear';
+            holdFill.style.width = '100%';
+            holdTimer = setTimeout(() => {
+              resetHold();
+              if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} }
+              DemoModals.openDirtyDemo();
+            }, 500);
+          };
+          const resetHold = () => {
+            if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+            holdFill.style.transition = 'width 0.15s ease';
+            holdFill.style.width = '0%';
+          };
+          holdBox.addEventListener('pointerdown', startHold);
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => holdBox.addEventListener(ev, resetHold));
+        }
+      }
+
+      const renderers = {
+        overview: renderOverview,
+        layout: renderLayout,
+        tokens: renderTokens,
+        components: renderComponents,
+        modals: renderModals
+      };
+
+      return { renderers, bindPageEvents };
+    })();
+
+    /* ==========================================================================
+       [JS 10] ROUTER & BOOTSTRAP
+       ========================================================================== */
+    const PAGE_TITLES = {
+      overview: 'Übersicht',
+      layout: 'Geometrie & Layout',
+      tokens: 'Farben & Typografie',
+      components: 'Komponenten',
+      modals: 'Fenster & Verhalten'
+    };
+
+    /* ==========================================================================
+       [JS 09.5] MODULAR GRADUAL BLUR (8-Layer Exponential Bezier Top Gradient)
+       ========================================================================== */
+    const GradualBlur = (() => {
+      function mountTopHeaderBlur(el, { layers = 8, strength = 2, saturation = 1.35 } = {}) {
+        if (!el) return;
+        const maxBlur = strength * 12;
+        const bezier = (t) => t * t * (3 - 2 * t);
+        const level = (u) => {
+          const t = bezier(Math.max(0, Math.min(1, u)));
+          return maxBlur * ((Math.pow(2, 4 * t) - 1) / 15);
+        };
+        const boost = Math.pow(saturation, 1 / layers);
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < layers; i++) {
+          const from = level(i / layers);
+          const to = level((i + 1) / layers);
+          const radius = Math.sqrt(Math.max(to * to - from * from, 0));
+          const p0 = (i / layers) * 100;
+          const p1 = ((i + 1) / layers) * 100;
+          const p2 = Math.min(100, ((i + 2) / layers) * 100);
+          const mask = `linear-gradient(to top, transparent ${p0.toFixed(1)}%, #000 ${p1.toFixed(1)}%, #000 ${p2.toFixed(1)}%, #000 100%)`;
+
+          const layer = document.createElement('div');
+          layer.className = 'top-gradual-blur-layer';
+          const filter = `blur(${radius.toFixed(3)}px) saturate(${boost.toFixed(4)})`;
+          layer.style.backdropFilter = filter;
+          layer.style.webkitBackdropFilter = filter;
+          layer.style.maskImage = mask;
+          layer.style.webkitMaskImage = mask;
+          frag.appendChild(layer);
+        }
+
+        const tint = document.createElement('div');
+        tint.className = 'top-gradual-blur-tint';
+        frag.appendChild(tint);
+        el.innerHTML = '';
+        el.appendChild(frag);
+      }
+
+      return { mountTopHeaderBlur };
+    })();
+
+    const Router = (() => {
+      const contentArea = document.getElementById('content-area');
+      const pageSlot = document.getElementById('page-slot');
+      const desktopTitleEl = document.getElementById('desktop-page-title');
+
+      function navigate(pageId, instant = false) {
+        if (!Pages.renderers[pageId]) pageId = 'overview';
+        AppState.currentPage = pageId;
+        if (desktopTitleEl) desktopTitleEl.textContent = PAGE_TITLES[pageId] || 'Übersicht';
+        contentArea.scrollTop = 0;
+        pageSlot.innerHTML = Pages.renderers[pageId]();
+        Pages.bindPageEvents(pageSlot);
+        DesktopNav.update(instant);
+        MobileNav.update(instant);
+      }
+
+      return { navigate };
+    })();
+
+    // Bootstrap App
+    (function init() {
+      GradualBlur.mountTopHeaderBlur(document.getElementById('top-gradual-blur'));
+      document.getElementById('desktop-settings-btn').innerHTML = Icons.svg('settings', 22, 2);
+      document.getElementById('desktop-settings-btn').addEventListener('click', () => SettingsModal.open());
+
+      DesktopNav.render();
+      MobileNav.render();
+      SearchOverlay.init();
+      FabMenu.init();
+
+      Router.navigate('overview', true);
+      requestAnimationFrame(() => {
+        DesktopNav.update(true);
+        MobileNav.update(true);
+      });
+      window.addEventListener('resize', () => {
+        DesktopNav.update(true);
+        MobileNav.update(true);
+      });
+    })();
+  </script>
+</body>
+</html>
