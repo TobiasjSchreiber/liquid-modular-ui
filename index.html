@@ -60,6 +60,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
+      align-items: start;
     }
     @media (min-width: 850px) {
       .dg-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -69,6 +70,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
+      align-items: start;
     }
     @media (min-width: 700px) {
       .dg-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -96,8 +98,8 @@
       position: relative;
       border-radius: var(--radius-modal); /* 28px */
       padding: var(--zone-tile);          /* 14px Kachel-Zone */
-      background: rgba(58, 130, 247, 0.12);
-      border: 1px dashed rgba(58, 130, 247, 0.55);
+      background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--accent-blue) 55%, transparent);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -183,7 +185,7 @@
       position: absolute;
       inset: 0;
       width: 0%;
-      background: rgba(58, 130, 247, 0.24);
+      background: color-mix(in srgb, var(--accent-blue) 24%, transparent);
       pointer-events: none;
     }
   </style>
@@ -578,10 +580,38 @@
         document.querySelectorAll('[data-sync-toggle="theme"]').forEach((el) => { el.checked = mode === 'light'; });
       },
 
-      setPerformanceMode(enabled) {
-        this.performanceMode = enabled;
-        document.body.classList.toggle('performance-mode', enabled);
-        document.querySelectorAll('[data-sync-toggle="perf"]').forEach((el) => { el.checked = enabled; });
+      setPerformanceMode(enabled, { force = false } = {}) {
+        if (!enabled) {
+          this.performanceMode = false;
+          document.body.classList.remove('performance-mode');
+          document.querySelectorAll('[data-sync-toggle="perf"]').forEach((el) => { el.checked = false; });
+          SettingsModal.sync();
+          return;
+        }
+        if (this.performanceMode) return;
+        if (!force && typeof FullscreenWarning !== 'undefined') {
+          document.querySelectorAll('[data-sync-toggle="perf"]').forEach((el) => { el.checked = false; });
+          FullscreenWarning.open({
+            title: 'Performance-Modus',
+            messageHtml: `
+              Der <strong style="color:var(--accent-orange);">Performance-Modus</strong> deaktiviert alle Liquid-Glass-Effekte (<span class="dg-code">backdrop-filter</span>), Schatten, Textur-Rauschen sowie sämtliche Spring- und Morph-Animationen.<br><br>
+              Gedacht für schwächere Geräte oder maximale Energieeffizienz. Du kannst ihn jederzeit wieder ausschalten.
+            `,
+            cancelLabel: 'Abbrechen',
+            confirmLabel: 'Aktivieren',
+            countdownPrefix: 'Aktivieren',
+            onConfirm: () => this.setPerformanceMode(true, { force: true }),
+            onCancel: () => {
+              document.querySelectorAll('[data-sync-toggle="perf"]').forEach((el) => { el.checked = false; });
+              SettingsModal.sync();
+            }
+          });
+          return;
+        }
+        this.performanceMode = true;
+        document.body.classList.add('performance-mode');
+        document.querySelectorAll('[data-sync-toggle="perf"]').forEach((el) => { el.checked = true; });
+        SettingsModal.sync();
       },
 
       setLiquidMorph(enabled) {
@@ -2927,11 +2957,11 @@
                   <!-- 1. Vollbild -->
                   <div class="settings-visual-card squishable ${fs ? 'is-active' : ''}" data-settings-card="fullscreen">
                     <div class="settings-mini-phone">
-                      <div style="position:absolute;top:4px;width:16px;height:2.5px;background:${fs ? 'rgba(58,130,247,0.45)' : '#3A3A3C'};border-radius:2px;"></div>
+                      <div style="position:absolute;top:4px;width:16px;height:2.5px;background:${fs ? 'color-mix(in srgb, var(--accent-blue) 45%, transparent)' : '#3A3A3C'};border-radius:2px;"></div>
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${fs ? 'var(--accent-blue)' : '#636366'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
                       </svg>
-                      <div style="position:absolute;bottom:4px;width:14px;height:2px;background:${fs ? 'rgba(58,130,247,0.45)' : '#3A3A3C'};border-radius:2px;"></div>
+                      <div style="position:absolute;bottom:4px;width:14px;height:2px;background:${fs ? 'color-mix(in srgb, var(--accent-blue) 45%, transparent)' : '#3A3A3C'};border-radius:2px;"></div>
                     </div>
                     <span class="settings-visual-label">Vollbild</span>
                   </div>
@@ -2960,7 +2990,7 @@
                         <circle cx="26" cy="46" r="3.2" fill="${morph ? 'var(--accent-blue)' : '#636366'}" opacity="${morph ? '0.95' : '0.7'}"></circle>
                         <line x1="23.5" y1="43" x2="11" y2="34" stroke="${morph ? 'var(--accent-blue)' : '#545458'}" stroke-width="1.2" stroke-dasharray="2 2" stroke-linecap="round" opacity="${morph ? '0.7' : '0.45'}"></line>
                         <line x1="27.5" y1="42.5" x2="28" y2="34" stroke="${morph ? 'var(--accent-blue)' : '#545458'}" stroke-width="1.2" stroke-dasharray="2 2" stroke-linecap="round" opacity="${morph ? '0.7' : '0.45'}"></line>
-                        <rect x="4.5" y="11" width="25" height="21" rx="6" fill="${morph ? 'rgba(58,130,247,0.22)' : 'rgba(99,99,102,0.18)'}" stroke="${morph ? 'var(--accent-blue)' : '#636366'}" stroke-width="1.6"></rect>
+                        <rect x="4.5" y="11" width="25" height="21" rx="6" fill="${morph ? 'color-mix(in srgb, var(--accent-blue) 22%, transparent)' : 'rgba(99,99,102,0.18)'}" stroke="${morph ? 'var(--accent-blue)' : '#636366'}" stroke-width="1.6"></rect>
                         <line x1="9" y1="18" x2="20" y2="18" stroke="${morph ? '#FFFFFF' : '#8E8E93'}" stroke-width="1.6" stroke-linecap="round" opacity="0.8"></line>
                         <line x1="9" y1="24" x2="25" y2="24" stroke="${morph ? 'var(--accent-blue)' : '#636366'}" stroke-width="1.6" stroke-linecap="round" opacity="0.85"></line>
                       </svg>
@@ -3453,7 +3483,7 @@
                 <div class="dg-blueprint-outer">
                   <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0 14px;">
                     <h3 class="card-title" style="margin:0;">Zweistufiges Rand-System</h3>
-                    <span class="dg-blueprint-tag" style="background:rgba(58,130,247,0.22);color:var(--accent-blue);">Außen 28px · 14px Zone</span>
+                    <span class="dg-blueprint-tag" style="background:color-mix(in srgb, var(--accent-blue) 22%, transparent);color:var(--accent-blue);">Außen 28px · 14px Zone</span>
                   </div>
                   <div class="dg-blueprint-tile">
                     <span class="dg-blueprint-tag" style="background:rgba(52,199,89,0.22);color:var(--accent-green);">Sub-Kachel 14px · 28px Text-Zone</span>
@@ -3588,26 +3618,26 @@
                     title: 'Feste Schriftgrößen & Stärken',
                     surface: true,
                     content: `
-                      <div style="display:flex;flex-direction:column;gap:14px;">
-                        <div>
-                          <div style="font-size:var(--fs-display);font-weight:var(--fw-semibold);line-height:1.15;opacity:0.86;">Display · 26px</div>
-                          <div class="card-subtitle"><span class="dg-code">--fs-display</span> · 600/700 · Modal-Titel, KPI-Werte</div>
+                      <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+                          <span style="font-size:var(--fs-display);font-weight:var(--fw-semibold);line-height:1.15;opacity:0.86;">Display · 26px</span>
+                          <span class="dg-code" style="flex-shrink:0;">--fs-display · 600/700</span>
                         </div>
-                        <div>
-                          <div style="font-size:var(--fs-title);font-weight:var(--fw-bold);line-height:1.25;">Title · 18px</div>
-                          <div class="card-subtitle"><span class="dg-code">--fs-title</span> · 700 · Kachel-Überschriften (.card-title)</div>
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+                          <span style="font-size:var(--fs-title);font-weight:var(--fw-bold);line-height:1.25;">Title · 18px</span>
+                          <span class="dg-code" style="flex-shrink:0;">--fs-title · 700</span>
                         </div>
-                        <div>
-                          <div style="font-size:var(--fs-body);font-weight:var(--fw-medium);line-height:1.35;">Body · 14px (400 / 500 / 600)</div>
-                          <div class="card-subtitle"><span class="dg-code">--fs-body</span> · Fließtext, Listen-Titel, Buttons, Inputs</div>
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+                          <span style="font-size:var(--fs-body);font-weight:var(--fw-medium);line-height:1.35;">Body · 14px</span>
+                          <span class="dg-code" style="flex-shrink:0;">--fs-body · 400–600</span>
                         </div>
-                        <div>
-                          <div style="font-size:var(--fs-meta);font-weight:var(--fw-semibold);line-height:1.3;">Meta · 13px (600 Header / 400 Subtitle)</div>
-                          <div class="card-subtitle"><span class="dg-code">--fs-meta</span> · Sektions-Überschriften &amp; Beschreibungen</div>
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+                          <span style="font-size:var(--fs-meta);font-weight:var(--fw-semibold);line-height:1.3;">Meta · 13px</span>
+                          <span class="dg-code" style="flex-shrink:0;">--fs-meta · 600/400</span>
                         </div>
-                        <div>
-                          <div style="font-size:var(--fs-caption);font-weight:var(--fw-semibold);line-height:1.3;">Caption · 12px</div>
-                          <div class="card-subtitle"><span class="dg-code">--fs-caption</span> · 600 · Badges, Pill-Buttons, Status-Labels</div>
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+                          <span style="font-size:var(--fs-caption);font-weight:var(--fw-semibold);line-height:1.3;">Caption · 12px</span>
+                          <span class="dg-code" style="flex-shrink:0;">--fs-caption · 600</span>
                         </div>
                       </div>
                     `
@@ -3919,7 +3949,7 @@
         if (loadingBtn) {
           loadingBtn.addEventListener('click', () => {
             loadingBtn.disabled = true;
-            loadingBtn.innerHTML = '<span class="btn-spinner"></span><span>Lädt...</span>';
+            loadingBtn.innerHTML = '<span class="btn-spinner" aria-label="Lädt"></span>';
             setTimeout(() => {
               loadingBtn.disabled = false;
               loadingBtn.textContent = 'Lade-Test';

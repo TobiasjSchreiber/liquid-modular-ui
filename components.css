@@ -589,7 +589,7 @@ body.performance-mode .mobile-nav-folder {
 .card--full-height { height: 100%; width: 100%; }
 .card--flush { padding: 0; overflow: hidden; }
 .card--highlighted {
-  background-color: rgba(58, 130, 247, 0.14);
+  background-color: color-mix(in srgb, var(--accent-blue) 14%, transparent);
   border: 2px solid var(--accent-blue);
 }
 .card--interactive { cursor: pointer; }
@@ -1012,6 +1012,7 @@ body.theme-light .card-header--flush {
    ========================================================================== */
 .btn {
   width: 100%;
+  min-height: 48px;
   padding: 15px 16px;
   border: none;
   border-radius: var(--radius-btn);
@@ -1038,6 +1039,7 @@ body.theme-light .card-header--flush {
 
 .btn-sm {
   width: auto;
+  min-height: 0;
   padding: 10px 16px;
   border-radius: var(--radius-btn-sm);
   font-size: var(--fs-meta);
@@ -1045,6 +1047,7 @@ body.theme-light .card-header--flush {
 
 .btn-pill {
   width: auto;
+  min-height: 0;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   font-size: var(--fs-caption);
@@ -1053,6 +1056,7 @@ body.theme-light .card-header--flush {
 .btn-icon-circle {
   width: 34px;
   height: 34px;
+  min-height: 0;
   padding: 0;
   border-radius: 50%;
   flex-shrink: 0;
@@ -1062,12 +1066,13 @@ body.theme-light .card-header--flush {
 .btn-auto { width: auto; }
 
 .btn-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  width: 16px;
+  height: 16px;
+  border: 2.25px solid rgba(255, 255, 255, 0.35);
   border-top-color: #FFFFFF;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
   animation: btn-spin 0.75s linear infinite;
 }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
@@ -1223,7 +1228,7 @@ body.theme-light .toggle-slider { background-color: rgba(0, 0, 0, 0.16); }
   flex-shrink: 0;
 }
 .status-badge--success { background-color: rgba(52, 199, 89, 0.18); color: var(--accent-green); }
-.status-badge--info { background-color: rgba(58, 130, 247, 0.18); color: var(--accent-blue); }
+.status-badge--info { background-color: color-mix(in srgb, var(--accent-blue) 18%, transparent); color: var(--accent-blue); }
 .status-badge--warn { background-color: rgba(255, 90, 0, 0.18); color: var(--accent-orange); }
 .status-badge--neutral { background-color: var(--item-bg); color: var(--text-sub); }
 
@@ -1844,7 +1849,7 @@ body.performance-mode .liquid-dropdown {
 .liquid-dropdown-item.is-selected {
   color: var(--accent-blue);
   font-weight: var(--fw-semibold);
-  background-color: rgba(58, 130, 247, 0.14);
+  background-color: color-mix(in srgb, var(--accent-blue) 14%, transparent);
 }
 
 /* ColorWheelPicker (Single-Color Wheel, Ported from App) */
